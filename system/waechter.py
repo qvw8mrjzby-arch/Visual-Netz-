@@ -25,7 +25,7 @@ REGISTER = HIER / "projekte.json"
 STATUS = HIER / "status.json"
 STATUS_MD = HIER / "STATUS.md"
 API = "https://api.github.com/"
-RANG = {"ok": 0, "unbekannt": 1, "warnung": 2, "fehler": 3}
+RANG = {"pausiert": -1, "ok": 0, "unbekannt": 1, "warnung": 2, "fehler": 3}
 
 
 def _token() -> str:
@@ -90,22 +90,37 @@ def automatik_pruefen(runs: list[dict], a: dict, jetzt: datetime) -> dict:
     for r in fertig[:10]:
         k = r.get("conclusion") or "andere"
         zaehl[k if k in zaehl else "andere"] += 1
-    schlecht = zaehl["failure"] + zaehl["cancelled"]
+    # Abgebrochene Pages-Deploys sind normal (ein neuerer Deploy ersetzt den alten) und zählen nicht als Fehler.
+    pages = a["name"].startswith("pages build")
+    schlecht = zaehl["failure"] + (0 if pages else zaehl["cancelled"])
     h = _alter_h(letzter["created_at"], jetzt)
     mx = a.get("max_h")
     ergebnis = letzter.get("conclusion") or letzter.get("status")
+    if pages and ergebnis == "cancelled":
+        ergebnis = "success"
+    # Serie: wie viele der letzten Läufe in Folge nicht ok waren (nur die zählt für die Ampel)
+    serie = 0
+    for r in fertig:
+        k = r.get("conclusion")
+        if k == "success" or (pages and k == "cancelled"):
+            break
+        serie += 1
     if ergebnis in ("failure", "cancelled", "timed_out"):
-        ampel = "fehler" if schlecht >= 3 else "warnung"
+        ampel = "fehler" if serie >= 2 else "warnung"
     elif mx and h > mx * 2:
         ampel = "fehler"
-    elif (mx and h > mx) or schlecht >= 2:
+    elif mx and h > mx:
         ampel = "warnung"
     else:
         ampel = "ok"
     wort = {"success": "erfolgreich", "failure": "fehlgeschlagen", "cancelled": "abgebrochen"}.get(ergebnis, ergebnis)
     text = f"letzter Lauf {_alter_text(h)}: {wort}"
-    if schlecht:
-        text += f" · {schlecht} von {len(fertig[:10])} zuletzt nicht ok"
+    if serie >= 2:
+        text += f" · {serie}× in Folge nicht ok"
+    elif schlecht:
+        text += f" · davor {schlecht} von {len(fertig[:10])} nicht ok"
+    if any(r.get("status") != "completed" for r in eigene):
+        text += " · läuft gerade"
     return {"art": "automatik", "name": a["name"], "ampel": ampel, "zeit": letzter["created_at"], "alter_h": h,
             "max_h": mx, "ergebnis": ergebnis, "laeufe": len(fertig[:10]), "nicht_ok": schlecht, "text": text,
             "link": letzter.get("html_url", "")}
@@ -113,6 +128,9 @@ def automatik_pruefen(runs: list[dict], a: dict, jetzt: datetime) -> dict:
 
 def projekt_pruefen(p: dict, jetzt: datetime) -> dict:
     repo = p["repo"]
+    if p.get("pausiert"):
+        return {"id": p["id"], "name": p["name"], "rolle": p.get("rolle", ""), "repo": repo, "live": p.get("live", ""),
+                "ampel": "pausiert", "letzte_aenderung": None, "punkte": [], "pausiert": True}
     punkte = [daten_pruefen(repo, d, jetzt) for d in p.get("daten", [])]
     if p.get("automatik"):
         r = api(f"repos/{repo}/actions/runs?per_page=100") or {}
@@ -132,15 +150,15 @@ def pruefen() -> dict:
     reg = json.loads(REGISTER.read_text(encoding="utf-8"))
     jetzt = datetime.now(timezone.utc)
     projekte = [projekt_pruefen(p, jetzt) for p in reg["projekte"]]
-    gesamt = max((p["ampel"] for p in projekte), key=RANG.get, default="unbekannt")
+    gesamt = max((p["ampel"] for p in projekte if not p.get("pausiert")), key=RANG.get, default="unbekannt")
     hinweise = [f"{p['name']}: {x['name']} – {x['text']}" for p in projekte for x in p["punkte"]
                 if x["ampel"] in ("warnung", "fehler")]
     return {"erstellt": jetzt.isoformat(timespec="seconds"), "gesamt": gesamt,
-            "zaehler": {k: sum(1 for p in projekte for x in p["punkte"] if x["ampel"] == k) for k in RANG},
+            "zaehler": {k: sum(1 for p in projekte for x in p["punkte"] if x["ampel"] == k) for k in RANG if k != "pausiert"},
             "hinweise": hinweise, "projekte": projekte}
 
 
-SYMBOL = {"ok": "🟢", "warnung": "🟡", "fehler": "🔴", "unbekannt": "⚪"}
+SYMBOL = {"ok": "🟢", "warnung": "🟡", "fehler": "🔴", "unbekannt": "⚪", "pausiert": "⏸️"}
 
 
 def kurz(st: dict) -> str:

@@ -1013,7 +1013,7 @@ radarText();
 
 /* ---------- Systemzentrale ---------- */
 const systemAnsicht = document.getElementById("system-ansicht");
-const SYS_FARBE = { ok: "#5df2a0", warnung: "#ffc05a", fehler: "#ff5d6c", unbekannt: "#6b7080" };
+const SYS_FARBE = { ok: "#5df2a0", warnung: "#ffc05a", fehler: "#ff5d6c", unbekannt: "#6b7080", pausiert: "#4a4f5c" };
 const SYS_WORT = { ok: "Alles läuft", warnung: "Läuft, mit Warnungen", fehler: "Braucht Aufmerksamkeit", unbekannt: "Noch nicht geprüft" };
 function sysAlter(h) { return h == null ? "" : h < 1 ? Math.max(1, Math.round(h * 60)) + " Min." : h < 48 ? Math.round(h) + " Std." : Math.round(h / 24) + " Tage"; }
 function systemBauen() {
@@ -1040,7 +1040,7 @@ function systemBauen() {
     const geaendert = p.letzte_aenderung ? "zuletzt geändert " + new Date(p.letzte_aenderung).toLocaleDateString("de-DE") : "";
     return `<article class="sys-karte" style="--c:${SYS_FARBE[p.ampel]}"><h3><i class="sys-orb${p.ampel === "fehler" ? " puls" : ""}"></i>${esc(p.name)}</h3>` +
       `<div class="rolle">${esc(p.rolle)}</div>` + (p.live ? `<a class="live" href="${esc(p.live)}" target="_blank" rel="noopener">${esc(p.live.replace(/^https:\/\//, ""))} ↗</a>` : "") +
-      (punkte ? `<ul class="sys-punkte">${punkte}</ul>` : `<div class="sys-leer">Keine Automatik – läuft lokal im Browser.</div>`) +
+      (p.pausiert ? `<div class="sys-leer">Pausiert – wird nicht überwacht.</div>` : punkte ? `<ul class="sys-punkte">${punkte}</ul>` : `<div class="sys-leer">Keine Automatik – läuft lokal im Browser.</div>`) +
       `<div class="sys-leer" style="font-size:12px">${geaendert}</div></article>`;
   }).join("");
   document.getElementById("sys-fuss").textContent = "Der Wächter prüft, ob die Daten frisch sind und ob jede Automatik (GitHub Action) läuft. Register: system/projekte.json · neu prüfen: python3 gehirn.py system";

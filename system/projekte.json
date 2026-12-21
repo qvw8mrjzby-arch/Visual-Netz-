@@ -69,7 +69,7 @@
     {
       "id": "marktradar",
       "name": "Marktradar + Jarvis",
-      "rolle": "Live-Marktlage, News, Alarme aufs Handy und Jarvis als Sprach-Gehirn",
+      "rolle": "Live-Marktlage, News, Alarme aufs Handy und Jarvis als Sprach-Gehirn (pausiert – Fokus liegt auf Edge Lab)",
       "repo": "qvw8mrjzby-arch/Marktadar-live-",
       "live": "https://qvw8mrjzby-arch.github.io/Marktadar-live-/",
       "daten": [
@@ -98,7 +98,8 @@
           "name": "pages build and deployment",
           "max_h": null
         }
-      ]
+      ],
+      "pausiert": true
     },
     {
       "id": "gehirn",
