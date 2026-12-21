@@ -25,7 +25,7 @@ REGISTER = HIER / "projekte.json"
 STATUS = HIER / "status.json"
 STATUS_MD = HIER / "STATUS.md"
 API = "https://api.github.com/"
-RANG = {"pausiert": -1, "ok": 0, "unbekannt": 1, "warnung": 2, "fehler": 3}
+RANG = {"pausiert": -1, "lokal": -1, "ok": 0, "unbekannt": 1, "warnung": 2, "fehler": 3}
 
 
 def _token() -> str:
@@ -127,7 +127,10 @@ def automatik_pruefen(runs: list[dict], a: dict, jetzt: datetime) -> dict:
 
 
 def projekt_pruefen(p: dict, jetzt: datetime) -> dict:
-    repo = p["repo"]
+    repo = p.get("repo") or ""
+    if not repo:
+        return {"id": p["id"], "name": p["name"], "rolle": p.get("rolle", ""), "repo": "", "live": p.get("live", ""),
+                "ampel": "lokal", "letzte_aenderung": None, "punkte": []}
     if p.get("pausiert"):
         return {"id": p["id"], "name": p["name"], "rolle": p.get("rolle", ""), "repo": repo, "live": p.get("live", ""),
                 "ampel": "pausiert", "letzte_aenderung": None, "punkte": [], "pausiert": True}
@@ -138,8 +141,9 @@ def projekt_pruefen(p: dict, jetzt: datetime) -> dict:
         punkte += [automatik_pruefen(runs, a, jetzt) for a in p["automatik"]]
     letzte = api(f"repos/{repo}/commits?per_page=1")
     aenderung = letzte[0]["commit"]["committer"]["date"] if letzte else None
-    if not punkte and not letzte:
-        ampel = "unbekannt"
+    if not punkte:
+        # Ohne Daten/Automatik (z. B. FitTrack, läuft nur im Browser; privates Repo) gibt es nichts zu überwachen.
+        ampel = "lokal"
     else:
         ampel = max((x["ampel"] for x in punkte), key=RANG.get, default="ok")
     return {"id": p["id"], "name": p["name"], "rolle": p.get("rolle", ""), "repo": repo, "live": p.get("live", ""),
@@ -150,15 +154,15 @@ def pruefen() -> dict:
     reg = json.loads(REGISTER.read_text(encoding="utf-8"))
     jetzt = datetime.now(timezone.utc)
     projekte = [projekt_pruefen(p, jetzt) for p in reg["projekte"]]
-    gesamt = max((p["ampel"] for p in projekte if not p.get("pausiert")), key=RANG.get, default="unbekannt")
+    gesamt = max((p["ampel"] for p in projekte if p["ampel"] not in ("pausiert", "lokal")), key=RANG.get, default="unbekannt")
     hinweise = [f"{p['name']}: {x['name']} – {x['text']}" for p in projekte for x in p["punkte"]
                 if x["ampel"] in ("warnung", "fehler")]
     return {"erstellt": jetzt.isoformat(timespec="seconds"), "gesamt": gesamt,
-            "zaehler": {k: sum(1 for p in projekte for x in p["punkte"] if x["ampel"] == k) for k in RANG if k != "pausiert"},
+            "zaehler": {k: sum(1 for p in projekte for x in p["punkte"] if x["ampel"] == k) for k in RANG if k not in ("pausiert", "lokal")},
             "hinweise": hinweise, "projekte": projekte}
 
 
-SYMBOL = {"ok": "🟢", "warnung": "🟡", "fehler": "🔴", "unbekannt": "⚪", "pausiert": "⏸️"}
+SYMBOL = {"ok": "🟢", "warnung": "🟡", "fehler": "🔴", "unbekannt": "⚪", "pausiert": "⏸️", "lokal": "💻"}
 
 
 def kurz(st: dict) -> str:

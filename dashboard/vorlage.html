@@ -1013,8 +1013,8 @@ radarText();
 
 /* ---------- Systemzentrale ---------- */
 const systemAnsicht = document.getElementById("system-ansicht");
-const SYS_FARBE = { ok: "#5df2a0", warnung: "#ffc05a", fehler: "#ff5d6c", unbekannt: "#6b7080", pausiert: "#4a4f5c" };
-const SYS_WORT = { ok: "Alles läuft", warnung: "Läuft, mit Warnungen", fehler: "Braucht Aufmerksamkeit", unbekannt: "Noch nicht geprüft" };
+const SYS_FARBE = { ok: "#5df2a0", warnung: "#ffc05a", fehler: "#ff5d6c", unbekannt: "#6b7080", pausiert: "#4a4f5c", lokal: "#7aa2ff" };
+const SYS_WORT = { ok: "Alles läuft", warnung: "Läuft, mit Warnungen", fehler: "Braucht Aufmerksamkeit", unbekannt: "Noch nicht geprüft", pausiert: "Pausiert", lokal: "Läuft lokal" };
 function sysAlter(h) { return h == null ? "" : h < 1 ? Math.max(1, Math.round(h * 60)) + " Min." : h < 48 ? Math.round(h) + " Std." : Math.round(h / 24) + " Tage"; }
 function systemBauen() {
   const S = DATEN.system, raster = document.getElementById("sys-raster");

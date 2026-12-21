@@ -67,6 +67,15 @@
       ]
     },
     {
+      "id": "jarvis-hud",
+      "name": "Jarvis-HUD (PC)",
+      "rolle": "Jarvis auf dem Windows-PC: HUD-Server 127.0.0.1:8650, bekommt Edge-Lab-Zusammenfassungen und den Systemstatus (JarvisWissen/system)",
+      "repo": "",
+      "live": "",
+      "daten": [],
+      "automatik": []
+    },
+    {
       "id": "marktradar",
       "name": "Marktradar + Jarvis",
       "rolle": "Live-Marktlage, News, Alarme aufs Handy und Jarvis als Sprach-Gehirn (pausiert – Fokus liegt auf Edge Lab)",

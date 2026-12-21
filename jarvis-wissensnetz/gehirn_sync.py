@@ -8,6 +8,8 @@ in den Ordner JarvisWissen. Dieses Skript bringt beide Seiten zusammen:
     Repo gehirn/notizen     <->  JarvisWissen/notizen
     Repo gehirn/gespraeche  <->  JarvisWissen/gespraeche_ipad
     Repo gehirn/jarvis       <-   Jarvis' eigenes Gehirn (config "jarvis_gehirn"), nur Lesekopie
+    Repo system/             ->   JarvisWissen/system (Systemstatus aller Projekte, nur Lesekopie;
+                                  das Jarvis-HUD liest ihn mit system_status.py)
 
 Ablauf: git pull -> Dateien in beide Richtungen abgleichen -> commit -> push.
 Haben sich beide Seiten derselben Datei geändert, werden die Zeilen
@@ -156,6 +158,21 @@ def jarvis_spiegeln(quelle: Path, ziel: Path, log=print) -> list[str]:
     return aenderungen
 
 
+def system_spiegeln(quelle: Path, ziel: Path) -> list[str]:
+    """Systemstatus (vom Systemwächter alle 3 Std. ins Repo geschrieben) nach JarvisWissen/system kopieren."""
+    neu = []
+    for name in ("status.json", "STATUS.md", "projekte.json"):
+        q = quelle / name
+        if not q.exists():
+            continue
+        z = ziel / name
+        if _hash(q) != _hash(z):
+            ziel.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(q, z)
+            neu.append(f"system/{name} aktualisiert")
+    return neu
+
+
 def synchronisieren(log=print) -> int:
     cfg = lade_config()
     repo_text = (cfg.get("gehirn_repo") or "").strip()
@@ -180,6 +197,7 @@ def synchronisieren(log=print) -> int:
     aenderungen: list[str] = []
     for repo_name, pc_name in ZUORDNUNG.items():
         aenderungen += _abgleichen(repo / "gehirn" / repo_name, wissen / pc_name, zustand, repo_name)
+    aenderungen += system_spiegeln(repo / "system", wissen / "system")
     jarvis_text = (cfg.get("jarvis_gehirn") or "").strip()
     if jarvis_text and not repo_ist_privat(repo):
         log("Gehirn-Sync: Jarvis' Gehirn wird NICHT gespiegelt, weil das GitHub-Repo öffentlich ist (oder offline). Repo auf privat stellen.")
