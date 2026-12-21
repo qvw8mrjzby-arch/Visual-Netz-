@@ -138,7 +138,7 @@
     const z = s.zaehler || {}, sum = Object.values(z).reduce((a, b) => a + b, 0);
     const wort = { ok: 'alles läuft', warnung: 'Warnung', fehler: 'Fehler', unbekannt: 'unklar' }[gesamt] || gesamt;
     $('#lage').textContent = `${wort} · ${z.ok || 0}/${sum} Punkte ok · geprüft ${s.erstellt ? new Date(s.erstellt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '—'}`;
-    takt = gesamt === 'ok' ? 0.26 : gesamt === 'fehler' ? 0.85 : 0.45;
+    takt = gesamt === 'ok' ? 0.16 : gesamt === 'fehler' ? 0.42 : 0.26;
     karten();
   }
   addEventListener('resize', () => setTimeout(anker, 50));
@@ -157,8 +157,9 @@
   };
   addEventListener('resize', groesse);
   // Fibonacci-Kugel
-  const N = 1700, PKT = [];
-  for (let i = 0; i < N; i++) { const y = 1 - (i + 0.5) / N * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963; PKT.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+  const N = 4200, PX = new Float32Array(N), PY = new Float32Array(N), PZ = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const y = 1 - (i + 0.5) / N * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963; PX[i] = Math.cos(t) * r; PY[i] = y; PZ[i] = Math.sin(t) * r; }
+  const wellen = []; // Lichtringe, wo Pakete ein- und austreten
   const START = { rx: -0.32, ry: 0 };
   let rx = START.rx, ry = 0, vx = 0, vy = 0, zoom = 1, zoomZiel = 1, ziehen = false, lx = 0, ly = 0, spin = 0;
   cv.addEventListener('pointerdown', (e) => { ziehen = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); });
@@ -180,6 +181,8 @@
   /* ---------- Pakete ---------- */
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeIn = (t) => t * t * (1.6 - 0.6 * t); // beschleunigt, endet mit Schwung
+  const decel = (t) => Math.sin(t * Math.PI / 2);
   const bez2 = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map((i) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t * t * t * d[i]); };
   const teile = []; let uhr = 0, naechst = 0, rr = 0, jetztT = 0;
   function neu(qi, zi, gross, fehler) {
@@ -209,18 +212,19 @@
       neu(null, null, false, gesamt === 'fehler' && Math.random() < 0.15);
     }
     if (uhr > jetztT) { jetztT = uhr + 4; const q = quellen[Math.floor(Math.random() * quellen.length)]; if (q) $('#jetzt').textContent = `${q.n} · ${q.u}`; }
+    for (let i = wellen.length - 1; i >= 0; i--) { const w = wellen[i]; w.r += dt * 70; w.a -= dt * 1.1; if (w.a <= 0) wellen.splice(i, 1); }
     for (let i = teile.length - 1; i >= 0; i--) {
       const p = teile[i]; p.t += dt / p.dur[p.ph];
-      if (p.t >= 1) { p.t = 0; p.ph++; if (p.ph === 1 && verlauf['q' + quellen[p.qi]?.id]) kurven(); if (p.ph === 4) { teile.splice(i, 1); zaehle('z' + ZIELE[p.zi].id); continue; } }
+      if (p.t >= 1) { p.t = 0; p.ph++; if (p.ph === 1 || p.ph === 3) { const w = sicht(p.ph === 1 ? p.ein : p.aus); wellen.push({ x: w[0], y: w[1], r: 2, a: p.ph === 1 ? 0.7 : 0.45 }); } if (p.ph === 1 && verlauf['q' + quellen[p.qi]?.id]) kurven(); if (p.ph === 4) { teile.splice(i, 1); zaehle('z' + ZIELE[p.zi].id); continue; } }
       let s;
-      if (p.ph === 0) { const a = A.q[p.qi] || [0, CY], b = sicht(p.ein), e = ease(p.t); s = bez2(a, [a[0] + 80, a[1]], [b[0] - 90, b[1]], b, e).concat([1, -9]); s[2] = b[2]; s[3] = 0; }
+      if (p.ph === 0) { const a = A.q[p.qi] || [0, CY], b = sicht(p.ein), e = easeIn(p.t); s = bez2(a, [a[0] + 80, a[1]], [b[0] - 90, b[1]], b, e).concat([1, -9]); s[2] = b[2]; s[3] = 0; }
       else if (p.ph === 1) { // durch den Kern: Bogen mit Tiefe und leichtem Wirbel
-        const e = ease(p.t), v = [p.ein[0] + (p.aus[0] - p.ein[0]) * e, p.ein[1] + (p.aus[1] - p.ein[1]) * e + Math.sin(e * Math.PI) * p.wirbel * 0.5, Math.sin(e * Math.PI) * p.tief + p.aus[2] * e];
+        const e = 0.25 * p.t + 0.75 * decel(p.t), v = [p.ein[0] + (p.aus[0] - p.ein[0]) * e, p.ein[1] + (p.aus[1] - p.ein[1]) * e + Math.sin(e * Math.PI) * p.wirbel * 0.5, Math.sin(e * Math.PI) * p.tief + p.aus[2] * e];
         s = sicht(v); }
       else if (p.ph === 2) { // sammeln am rechten Rand (Schwarm)
-        const w = uhr * 3 + i; s = sicht([p.aus[0] + Math.sin(w) * 0.03, p.aus[1] + Math.cos(w * 1.3) * 0.03, p.aus[2]]); }
-      else { const a = sicht(p.aus), b = A.z[p.zi] || [W, CY], e = easeOut(p.t); s = bez2(a, [a[0] + 90, a[1]], [b[0] - 80, b[1]], b, e).concat([a[2], 0]); }
-      p.s = s; p.spur.unshift([s[0], s[1]]); if (p.spur.length > 10) p.spur.pop();
+        const k = Math.sin(Math.PI * p.t), w = p.t * 5 + p.wirbel * 9; s = sicht([p.aus[0] + Math.sin(w) * 0.035 * k, p.aus[1] + (1 - Math.cos(w)) * 0.03 * k, p.aus[2]]); }
+      else { const a = sicht(p.aus), b = A.z[p.zi] || [W, CY], e = ease(p.t); s = bez2(a, [a[0] + 90, a[1]], [b[0] - 80, b[1]], b, e).concat([a[2], 0]); }
+      p.s = s; p.spur.unshift([s[0], s[1]]); if (p.spur.length > 16) p.spur.pop();
     }
   }
 
@@ -242,24 +246,36 @@
     const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, Rk * 1.25);
     g.addColorStop(0, `rgba(${C},.10)`); g.addColorStop(0.7, `rgba(${C},.035)`); g.addColorStop(1, `rgba(${C},0)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, Rk * 1.25, 0, 7); ctx.fill();
-    // Kugelpunkte (hinten zuerst)
-    const welle = now / 1600;
-    const P = PKT.map((p) => { const v = dreh(p); return [sicht(v), v, p]; }).sort((a, b) => b[1][2] - a[1][2]);
-    for (const [s, v, p] of P) {
-      const vorn = (1 - v[2]) / 2; // 0 hinten … 1 vorn
-      const glanz = 0.5 + 0.5 * Math.sin(p[1] * 7 + welle * 2);
-      const a = 0.07 + 0.75 * vorn * vorn * (0.6 + 0.4 * glanz);
-      ctx.fillStyle = vorn > 0.5 ? `rgba(${[0, 1, 2].map((i) => Math.round(C[i] + (255 - C[i]) * 0.55))},${a})` : `rgba(${C},${a})`;
-      ctx.fillRect(s[0] - 0.75 * s[2], s[1] - 0.75 * s[2], 1.5 * s[2], 1.5 * s[2]);
+    // Kugelpunkte: erst die hintere, dann die vordere Hälfte; Randlicht macht die Silhouette klar
+    const a0 = ry + spin, cy = Math.cos(a0), sy = Math.sin(a0), cxr = Math.cos(rx), sxr = Math.sin(rx);
+    const hell = [0, 1, 2].map((i) => Math.round(C[i] + (255 - C[i]) * 0.5));
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.fillStyle = pass ? `rgb(${hell})` : `rgb(${C})`;
+      for (let i = 0; i < N; i++) {
+        const x1 = PX[i] * cy + PZ[i] * sy, z1 = -PX[i] * sy + PZ[i] * cy;
+        const y2 = PY[i] * cxr - z1 * sxr, z2 = PY[i] * sxr + z1 * cxr;
+        if ((z2 < 0) !== !!pass) continue;
+        const k = CAM / (CAM + z2) * zoom, sx = CX + x1 * R * k, sy2 = CY + y2 * R * k;
+        const vorn = (1 - z2) / 2, rand = 1 - Math.abs(z2);
+        let a = pass ? 0.16 + 0.5 * vorn * vorn + 0.38 * rand * rand * rand : 0.035 + 0.1 * rand * rand;
+        for (const w of wellen) { const dx = sx - w.x, dy = sy2 - w.y, d = Math.sqrt(dx * dx + dy * dy), front = w.r; if (Math.abs(d - front) < 9) a += 0.55 * w.a * (1 - Math.abs(d - front) / 9); }
+        ctx.globalAlpha = Math.min(1, a); const g = (pass ? 1.15 : 0.85) * k;
+        ctx.fillRect(sx - g / 2, sy2 - g / 2, g, g);
+      }
     }
+    ctx.globalAlpha = 1;
     // Pakete
     ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
     for (const p of teile) {
-      if (!p.s) continue; const col = p.f ? ROT : C, r = 1.7 * p.g * (p.s[2] || 1);
-      for (let j = p.spur.length - 1; j > 0; j--) { const T = p.spur[j]; ctx.fillStyle = `rgba(${col},${0.3 * (1 - j / p.spur.length)})`; ctx.beginPath(); ctx.arc(T[0], T[1], r * (1 - j / (p.spur.length + 3)), 0, 7); ctx.fill(); }
-      ctx.fillStyle = `rgba(${col},.22)`; ctx.beginPath(); ctx.arc(p.s[0], p.s[1], r * 3, 0, 7); ctx.fill();
-      ctx.fillStyle = p.ph >= 2 ? 'rgba(255,255,255,.95)' : `rgba(${col.map((c) => Math.min(255, c + 60))},.95)`; ctx.beginPath(); ctx.arc(p.s[0], p.s[1], r, 0, 7); ctx.fill();
+      if (!p.s) continue; const col = p.f ? ROT : C, r = 1.35 * p.g * (p.s[2] || 1), L = p.spur.length;
+      for (let j = 1; j < L; j++) { const A0 = p.spur[j - 1], B0 = p.spur[j], f = 1 - j / L;
+        ctx.strokeStyle = `rgba(${col},${0.55 * f * f})`; ctx.lineWidth = r * 1.6 * f + 0.3; ctx.beginPath(); ctx.moveTo(A0[0], A0[1]); ctx.lineTo(B0[0], B0[1]); ctx.stroke(); }
+      ctx.fillStyle = `rgba(${col},.16)`; ctx.beginPath(); ctx.arc(p.s[0], p.s[1], r * 3.4, 0, 7); ctx.fill();
+      ctx.fillStyle = p.ph >= 2 ? 'rgba(255,255,255,.96)' : `rgba(${col.map((c) => Math.min(255, c + 70))},.96)`; ctx.beginPath(); ctx.arc(p.s[0], p.s[1], r, 0, 7); ctx.fill();
     }
+    // Lichtringe
+    for (const w of wellen) { ctx.strokeStyle = `rgba(${C},${0.5 * w.a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 7); ctx.stroke(); }
     ctx.globalCompositeOperation = 'source-over';
   }
 
