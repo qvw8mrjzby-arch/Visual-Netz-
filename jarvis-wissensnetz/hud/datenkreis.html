@@ -3,46 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Datenkreis · Jarvis</title>
+<title>Brain-Kern · Jarvis</title>
 <style>
-  :root { --c: 242,186,60; --bg: #05070b; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: #e9edf5; font: 500 13px/1.4 Inter, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  :root { --c: 242,186,60; --bg: #05070b; --ink: 226,231,240; --line: rgba(255,255,255,.07); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: rgb(var(--ink)); font: 500 12px/1.35 "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   canvas.drag { cursor: grabbing; }
-  .top { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
-  .titel { letter-spacing: .32em; font-size: 11px; color: rgba(var(--c), .9); text-shadow: 0 0 12px rgba(var(--c), .5); }
-  .lage { font-size: 12px; color: rgba(233,237,245,.6); }
+  .kopf { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); pointer-events: none; }
+  .titel { letter-spacing: .22em; font-size: 11px; color: rgba(var(--c), .95); text-shadow: 0 0 12px rgba(var(--c), .45); }
+  .titel b { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 10px rgb(var(--c)); margin-right: 8px; vertical-align: 1px; animation: puls 2s ease-in-out infinite; }
+  @keyframes puls { 50% { opacity: .35; } }
+  .lage { font-size: 11px; color: rgba(var(--ink), .5); }
   .farben { margin-left: auto; display: flex; gap: 8px; pointer-events: auto; }
-  .farben button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); cursor: pointer; padding: 0; transition: transform .2s, box-shadow .2s; }
-  .farben button.an { transform: scale(1.15); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(var(--c), .9), 0 0 14px rgba(var(--c), .7); }
-  .farben input { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); padding: 0; cursor: pointer; opacity: 0; position: absolute; inset: 0; }
-  .farben label { position: relative; width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(#ff4048, #f2ba3c, #3cf28a, #3cb8f2, #a878ff, #ff4048); border: 1px solid rgba(255,255,255,.18); cursor: pointer; }
-  .unten { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 11px; color: rgba(233,237,245,.38); pointer-events: none; letter-spacing: .06em; }
+  .farben button, .farben label { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); cursor: pointer; padding: 0; transition: transform .2s, box-shadow .2s; }
+  .farben button.an { transform: scale(1.12); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(var(--c), .9), 0 0 14px rgba(var(--c), .6); }
+  .farben label { background: conic-gradient(#ff4048, #f2ba3c, #3cf28a, #3cb8f2, #a878ff, #ff4048); }
+  .farben input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .spalte { position: fixed; top: 64px; bottom: 54px; width: 190px; display: flex; flex-direction: column; justify-content: center; gap: 10px; pointer-events: none; }
+  .spalte.links { left: 18px; } .spalte.rechts { right: 18px; }
+  .spalte h4 { margin: 0 0 2px; font-size: 9.5px; font-weight: 600; letter-spacing: .2em; color: rgba(var(--ink), .42); display: flex; justify-content: space-between; }
+  .karte { position: relative; padding: 9px 11px 7px; border: 1px solid var(--line); background: rgba(255,255,255,.018); border-radius: 3px; transition: border-color .4s, background .4s; }
+  .links .karte { border-left: 2px solid rgba(var(--c), .55); }
+  .rechts .karte { border-right: 2px solid rgba(var(--c), .55); }
+  .karte.blitz { border-color: rgba(var(--c), .55); background: rgba(var(--c), .06); }
+  .karte .z { display: flex; justify-content: space-between; align-items: baseline; }
+  .karte .n { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(var(--ink), .75); }
+  .karte .w { font-size: 18px; font-weight: 600; color: rgb(var(--ink)); font-variant-numeric: tabular-nums; }
+  .karte .u { font-size: 9.5px; color: rgba(var(--ink), .4); margin-top: 1px; }
+  .karte .amp { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .karte svg { display: block; width: 100%; height: 22px; margin-top: 3px; }
+  .fuss { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 18px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 10px; color: rgba(var(--ink), .45); pointer-events: none; }
+  .fuss .jetzt { color: rgba(var(--c), .95); letter-spacing: .16em; }
+  .fuss .leg { margin-left: auto; display: flex; gap: 14px; }
+  .fuss i { display: inline-block; width: 12px; height: 2px; margin-right: 5px; vertical-align: 2px; }
+  @media (max-width: 760px) {
+    .kopf { flex-wrap: wrap; gap: 4px 12px; } .lage { order: 3; width: 100%; } .spalte { top: 84px; }
+    .spalte { width: 118px; gap: 6px; } .spalte.links { left: 8px; } .spalte.rechts { right: 8px; }
+    .karte { padding: 6px 7px 5px; } .karte .w { font-size: 14px; } .karte svg, .karte .u, .fuss .leg { display: none; }
+  }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div class="top">
-  <div class="titel">DATENKREIS</div>
+<div class="kopf">
+  <div class="titel"><b></b>JARVIS // BRAIN-KERN</div>
   <div class="lage" id="lage">verbinde …</div>
-  <div class="farben" title="Farbe">
+  <div class="farben">
     <button data-f="242,186,60" style="background:#f2ba3c" title="Gold"></button>
     <button data-f="255,64,72" style="background:#ff4048" title="Rot"></button>
     <label title="Eigene Farbe"><input type="color" id="eigen"></label>
   </div>
 </div>
-<div class="unten" id="unten">ziehen zum Drehen · Mausrad zum Zoomen · Doppelklick = zurücksetzen</div>
+<div class="spalte links" id="quellen"><h4><span>QUELLEN HEUTE</span><span id="qsum">Σ 0</span></h4></div>
+<div class="spalte rechts" id="ziele"><h4><span>AUSGANG HEUTE</span><span id="zsum">Σ 0</span></h4></div>
+<div class="fuss">
+  <span class="jetzt">LIEST</span><span id="jetzt">—</span>
+  <span class="leg"><span><i style="background:rgba(var(--c),.9)"></i>Datenpaket</span><span><i style="background:#fff"></i>verarbeitet</span><span><i style="background:#ff4048"></i>Fehler</span><span>ziehen = drehen · Rad = Zoom · Doppelklick = zurück</span></span>
+</div>
 <script>
-/* Datenkreis für das Jarvis-HUD.
-   Ein Ring aus Punkten im Raum, mit der Maus/dem Finger drehbar (mit Nachlauf).
-   Datenpakete fliegen von außen hinein, laufen ein Stück auf dem Ring mit und verlassen ihn am Ziel (Jarvis).
+/* Brain-Kern für das Jarvis-HUD.
+   Eine drehbare Kugel aus Punkten. Links die Datenquellen (Zähler + Verlauf), ihre Leitungen münden in die Kugel.
+   Pakete fliegen hinein, ziehen durch den Kern, sammeln sich am rechten Rand und gehen hinaus an die Ziele.
    Farbe: Gold (Standard), Rot oder eigene – wird gemerkt.
-   Daten: system/status.json (lokal vom Sync, sonst GitHub). Das HUD kann Ereignisse schicken:
-   frame.contentWindow.postMessage({ typ: 'puls', anzahl: 3 }, '*')  */
+   Daten: system/status.json (lokal vom Sync, sonst GitHub). Ereignisse aus dem HUD:
+     frame.contentWindow.postMessage({ typ: 'puls', anzahl: 3, ziel: 'jarvis' }, '*')
+     frame.contentWindow.postMessage({ typ: 'farbe', rgb: '255,64,72' }, '*')                */
 (() => {
-  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-  const root = document.documentElement;
-  const QUELLEN = ['../system/status.json', '../../system/status.json', 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json'];
+  const $ = (s) => document.querySelector(s);
+  const cv = $('#cv'), ctx = cv.getContext('2d'), root = document.documentElement;
+  const ROT = [255, 64, 72];
   let C = [242, 186, 60];
   const setFarbe = (rgb, merk = true) => {
     C = rgb.split(',').map(Number); root.style.setProperty('--c', rgb);
@@ -50,131 +80,187 @@
     if (merk) try { localStorage.setItem('datenkreis.farbe', rgb); } catch { }
   };
   document.querySelectorAll('.farben button').forEach((b) => b.onclick = () => setFarbe(b.dataset.f));
-  document.getElementById('eigen').oninput = (e) => { const h = e.target.value; setFarbe([1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)).join(',')); };
+  $('#eigen').oninput = (e) => { const h = e.target.value; setFarbe([1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)).join(',')); };
   try { setFarbe(localStorage.getItem('datenkreis.farbe') || '242,186,60', false); } catch { setFarbe('242,186,60', false); }
 
-  /* ---------- Systemlage ---------- */
-  let takt = 0.55, lage = null;
-  async function laden() {
-    for (const u of QUELLEN) {
-      try {
-        const r = await fetch(u + (u.startsWith('http') ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (!r.ok) continue;
-        lage = await r.json(); break;
-      } catch { }
-    }
-    const el = document.getElementById('lage');
-    if (!lage) { el.textContent = 'keine Systemdaten – Kreis läuft im Leerlauf'; takt = 0.9; return; }
-    const z = lage.zaehler || {}, ok = z.ok || 0, sum = Object.values(z).reduce((a, b) => a + b, 0);
-    const wort = { ok: 'alles läuft', warnung: 'Warnung', fehler: 'Fehler', unbekannt: 'unklar' }[lage.gesamt] || lage.gesamt;
-    el.textContent = `${wort} · ${ok}/${sum || ok} Punkte ok`;
-    takt = lage.gesamt === 'ok' ? 0.32 : lage.gesamt === 'fehler' ? 0.9 : 0.55;
-  }
-  laden(); setInterval(laden, 5 * 60000);
+  /* ---------- Quellen & Ziele ---------- */
+  const AMP = { ok: '#30c27a', warnung: '#f0a52a', fehler: '#ff4f62', unbekannt: '#8b90a0', lokal: '#6f8dff', pausiert: '#9aa0ad' };
+  let quellen = [
+    { id: 'kurse', n: 'Kursarchiv', a: 'unbekannt', u: 'wartet auf Daten' }, { id: 'news', n: 'News', a: 'unbekannt', u: '' },
+    { id: 'kal', n: 'Kalender', a: 'unbekannt', u: '' }, { id: 'gehirn', n: 'Gehirn', a: 'unbekannt', u: '' }];
+  const ZIELE = [{ id: 'jarvis', n: 'Jarvis', u: 'an Jarvis übergeben' }, { id: 'edgelab', n: 'Edge Lab', u: 'ins Dashboard' }, { id: 'gehirn', n: 'Gehirn', u: 'gemerkt' }];
+  const heute = new Date().toISOString().slice(0, 10);
+  let zahl = {}; try { const z = JSON.parse(localStorage.getItem('datenkreis.zahl') || '{}'); if (z.tag === heute) zahl = z.w || {}; } catch { }
+  const sichern = () => { try { localStorage.setItem('datenkreis.zahl', JSON.stringify({ tag: heute, w: zahl })); } catch { } };
+  const verlauf = {};
+  const KURZ = { 'Marktdaten & News': 'News', 'Wirtschaftskalender': 'Kalender', 'Quartalszahlen': 'Quartale', 'Fundamentaldaten': 'Bilanzen', 'COT-Daten': 'COT' };
+  const alterText = (h) => h == null ? 'Alter unbekannt' : h < 1 ? `vor ${Math.round(h * 60)} min` : h < 48 ? `vor ${Math.round(h)} h` : `vor ${Math.round(h / 24)} Tagen`;
 
-  /* ---------- 3D ---------- */
-  let W = 0, H = 0, dpr = 1, S = 1;
-  const groesse = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; S = Math.min(W, H) * 0.30; };
-  addEventListener('resize', groesse); groesse();
-  const START = { rx: -1.0, ry: 0, zoom: 1 };
-  let spin = 0;
-  let rx = START.rx, ry = START.ry, vx = 0, vy = 0, zoom = 1, zoomZiel = 1, ziehen = false, lx = 0, ly = 0, ruhe = 0;
+  function karten() {
+    const mk = (box, liste, seite) => {
+      box.querySelectorAll('.karte').forEach((k) => k.remove());
+      for (const q of liste) {
+        const d = document.createElement('div'); d.className = 'karte'; d.id = seite + '-' + q.id;
+        d.innerHTML = `<div class="z"><span class="n">${seite === 'q' ? `<span class="amp" style="background:${AMP[q.a] || AMP.unbekannt}"></span>` : ''}${q.n}</span><span class="w">0</span></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"><polyline fill="none" stroke-width="1.3" points=""/></svg><div class="u">${q.u || ''}</div>`;
+        box.appendChild(d); verlauf[seite + q.id] = verlauf[seite + q.id] || new Array(30).fill(0);
+      }
+    };
+    mk($('#quellen'), quellen, 'q'); mk($('#ziele'), ZIELE, 'z'); zahlenZeigen(); kurven(); anker();
+  }
+  function zahlenZeigen() {
+    let qs = 0, zs = 0;
+    for (const q of quellen) { const v = zahl['q' + q.id] || 0; qs += v; const e = $('#q-' + q.id + ' .w'); if (e) e.textContent = v.toLocaleString('de-DE'); }
+    for (const z of ZIELE) { const v = zahl['z' + z.id] || 0; zs += v; const e = $('#z-' + z.id + ' .w'); if (e) e.textContent = v.toLocaleString('de-DE'); }
+    $('#qsum').textContent = 'Σ ' + qs.toLocaleString('de-DE'); $('#zsum').textContent = 'Σ ' + zs.toLocaleString('de-DE');
+  }
+  function kurven() {
+    for (const [k, arr] of Object.entries(verlauf)) {
+      const el = $('#' + k[0] + '-' + k.slice(1) + ' polyline'); if (!el) continue;
+      const mx = Math.max(1, ...arr); el.setAttribute('points', arr.map((v, i) => `${(i / (arr.length - 1) * 100).toFixed(1)},${(20 - v / mx * 17).toFixed(1)}`).join(' '));
+      el.setAttribute('stroke', `rgba(${C},.85)`);
+    }
+  }
+  setInterval(() => { for (const arr of Object.values(verlauf)) { arr.shift(); arr.push(0); } kurven(); }, 10000);
+  const blitz = (id) => { const e = $('#' + id); if (!e) return; e.classList.add('blitz'); clearTimeout(e.__t); e.__t = setTimeout(() => e.classList.remove('blitz'), 380); };
+  const zaehle = (k, id) => { zahl[k] = (zahl[k] || 0) + 1; const v = verlauf[k]; if (v) v[v.length - 1]++; blitz(k[0] + '-' + k.slice(1)); zahlenZeigen(); };
+
+  /* ---------- Systemlage ---------- */
+  const URLS = ['../system/status.json', '../../system/status.json', 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json'];
+  let takt = 0.6, gesamt = 'unbekannt';
+  async function laden() {
+    let s = null;
+    for (const u of URLS) { try { const r = await fetch(u + (u.startsWith('http') ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (r.ok) { s = await r.json(); break; } } catch { } }
+    if (!s) { $('#lage').textContent = 'keine Systemdaten · Kern läuft im Leerlauf'; takt = 0.9; karten(); return; }
+    gesamt = s.gesamt || 'unbekannt';
+    const neu = [];
+    for (const p of s.projekte || []) for (const x of p.punkte || []) if (x.art === 'daten' && !p.pausiert) neu.push({ id: (p.id + '-' + x.name).replace(/[^a-z0-9]+/gi, '').toLowerCase(), n: KURZ[x.name] || x.name, a: x.ampel, u: alterText(x.alter_h), alter: x.alter_h });
+    if (neu.length) quellen = neu.slice(0, 6);
+    const z = s.zaehler || {}, sum = Object.values(z).reduce((a, b) => a + b, 0);
+    const wort = { ok: 'alles läuft', warnung: 'Warnung', fehler: 'Fehler', unbekannt: 'unklar' }[gesamt] || gesamt;
+    $('#lage').textContent = `${wort} · ${z.ok || 0}/${sum} Punkte ok · geprüft ${s.erstellt ? new Date(s.erstellt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '—'}`;
+    takt = gesamt === 'ok' ? 0.26 : gesamt === 'fehler' ? 0.85 : 0.45;
+    karten();
+  }
+  addEventListener('resize', () => setTimeout(anker, 50));
+
+  /* ---------- Kugel ---------- */
+  let W = 0, H = 0, dpr = 1, R = 100, CX = 0, CY = 0;
+  const A = { q: [], z: [] };
+  function anker() {
+    A.q = quellen.map((q) => { const r = $('#q-' + q.id)?.getBoundingClientRect(); return r ? [r.right, r.top + r.height / 2] : [0, 0]; });
+    A.z = ZIELE.map((z) => { const r = $('#z-' + z.id)?.getBoundingClientRect(); return r ? [r.left, r.top + r.height / 2] : [W, 0]; });
+  }
+  const groesse = () => {
+    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+    const spalte = W < 760 ? 118 + 8 : 190 + 18; CX = W / 2; CY = 64 + (H - 64 - 54) / 2;
+    R = Math.max(60, Math.min((H - 64 - 54) * 0.40, (W - 2 * spalte - 120) / 2)); anker();
+  };
+  addEventListener('resize', groesse);
+  // Fibonacci-Kugel
+  const N = 1700, PKT = [];
+  for (let i = 0; i < N; i++) { const y = 1 - (i + 0.5) / N * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963; PKT.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+  const START = { rx: -0.32, ry: 0 };
+  let rx = START.rx, ry = 0, vx = 0, vy = 0, zoom = 1, zoomZiel = 1, ziehen = false, lx = 0, ly = 0, spin = 0;
   cv.addEventListener('pointerdown', (e) => { ziehen = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); });
-  cv.addEventListener('pointermove', (e) => { if (!ziehen) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
-    vy = dx * 0.006 / 0.016; vx = dy * 0.006 / 0.016; ry += dx * 0.006; rx += dy * 0.006; ruhe = 0; });
+  cv.addEventListener('pointermove', (e) => { if (!ziehen) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; ry += dx * 0.007; rx += dy * 0.007; vy = dx * 0.42; vx = dy * 0.42; });
   const los = () => { ziehen = false; cv.classList.remove('drag'); };
   cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
-  cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomZiel = Math.max(0.6, Math.min(1.8, zoomZiel * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
-  cv.addEventListener('dblclick', () => { rx = START.rx; ry = START.ry; zoomZiel = 1; vx = 0; vy = 0; });
-
-  const CAM = 4;
-  function dreh(p) { // erst um Y, dann um X
-    let [x, y, z] = p;
-    const cy = Math.cos(ry), sy = Math.sin(ry); [x, z] = [x * cy + z * sy, -x * sy + z * cy];
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomZiel = Math.max(0.6, Math.min(1.6, zoomZiel * (e.deltaY > 0 ? 0.93 : 1.07))); }, { passive: false });
+  cv.addEventListener('dblclick', () => { rx = START.rx; ry = 0; vx = vy = 0; zoomZiel = 1; });
+  const CAM = 3.2;
+  function dreh(p) {
+    let [x, y, z] = p; const a = ry + spin;
+    const cy = Math.cos(a), sy = Math.sin(a); [x, z] = [x * cy + z * sy, -x * sy + z * cy];
     const cx = Math.cos(rx), sx = Math.sin(rx); [y, z] = [y * cx - z * sx, y * sx + z * cx];
     return [x, y, z];
   }
-  const proj = (p) => { const q = dreh(p), k = CAM / (CAM + q[2]) * zoom; return [W / 2 + q[0] * S * k, H / 2 + q[1] * S * k, k, q[2]]; };
+  // Ansichtsraum (Kamera-fest) → Bildschirm
+  const sicht = (v) => { const k = CAM / (CAM + v[2]) * zoom; return [CX + v[0] * R * k, CY + v[1] * R * k, k, v[2]]; };
 
-  // Ring: Punkte auf einem Torus-Band (Hauptring + leichte Dicke)
-  const RING = [];
-  for (let i = 0; i < 260; i++) { const a = i / 260 * Math.PI * 2; RING.push({ a, r: 1, h: 0, s: 1 }); }
-  for (let i = 0; i < 420; i++) { const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2, d = 0.06 + Math.random() * 0.05; RING.push({ a, r: 1 + Math.cos(b) * d, h: Math.sin(b) * d, s: 0.55 }); }
-  const ringPunkt = (a, r = 1, h = 0) => [Math.cos(a) * r, h, Math.sin(a) * r];
-  const ZIEL_A = 0; // Ausgang (Jarvis)
-  const ZIEL = [[1.95, 0, 0]];
-
+  /* ---------- Pakete ---------- */
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const bez = (a, b, c, d, t) => { const u = 1 - t; return a.map((_, i) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t * t * t * d[i]); };
-  const teile = []; let glanz = 0, uhr = 0, naechst = 0;
-  function neu(gross) {
-    // Start irgendwo außen auf einer Kugel, Eintritt an zufälliger Ringstelle
-    const th = Math.random() * Math.PI * 2, ph = (Math.random() - 0.5) * 1.6, R = 2.6 + Math.random() * 0.6;
-    const start = [Math.cos(th) * Math.cos(ph) * R, Math.sin(ph) * R, Math.sin(th) * Math.cos(ph) * R];
-    const ein = Math.atan2(start[2], start[0]) + (Math.random() - 0.5) * 0.6;
-    let weg = ((ZIEL_A - ein) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2); if (weg < 0.6) weg += Math.PI * 2;
-    teile.push({ phase: 0, t: 0, start, ein, weg, spur: [], g: gross ? 1.6 : 1, dur: [1.4, 0.9 + weg * 0.35, 1.2] });
-    if (teile.length > 160) teile.shift();
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const bez2 = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map((i) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t * t * t * d[i]); };
+  const teile = []; let uhr = 0, naechst = 0, rr = 0, jetztT = 0;
+  function neu(qi, zi, gross, fehler) {
+    qi = qi ?? (rr++ % quellen.length);
+    zi = zi ?? Math.floor(Math.random() * ZIELE.length);
+    const ey = (qi - (quellen.length - 1) / 2) / Math.max(1, quellen.length) * 1.1;
+    const ex = -Math.sqrt(Math.max(0.05, 1 - ey * ey)) * 0.98;
+    const zy = (zi - (ZIELE.length - 1) / 2) / ZIELE.length * 0.9;
+    teile.push({ qi, zi, ph: 0, t: 0, ein: [ex, ey, 0], aus: [0.93 + Math.random() * 0.12, zy + (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.5],
+      tief: (Math.random() - 0.5) * 1.2, wirbel: (Math.random() - 0.5) * 0.7, dur: [1.25, 1.7 + Math.random() * 0.6, 0.5 + Math.random() * 0.9, 1.05],
+      g: gross ? 1.5 : 1, f: fehler, spur: [] });
+    if (teile.length > 220) teile.shift();
+    zaehle('q' + quellen[qi].id);
   }
-  addEventListener('message', (e) => { const d = e.data || {}; if (d.typ === 'puls') for (let i = 0; i < Math.min(12, d.anzahl || 1); i++) neu(true); if (d.typ === 'farbe' && d.rgb) setFarbe(d.rgb); });
+  addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.typ === 'puls') { const zi = ZIELE.findIndex((z) => z.id === d.ziel); for (let i = 0; i < Math.min(12, d.anzahl || 1); i++) neu(null, zi >= 0 ? zi : null, true, !!d.fehler); }
+    if (d.typ === 'farbe' && d.rgb) setFarbe(d.rgb);
+  });
 
   function schritt(dt) {
-    uhr += dt; zoom += (zoomZiel - zoom) * Math.min(1, dt * 6);
-    spin += dt * 0.22;
-    if (!ziehen) { ry += vy * dt; rx += vx * dt; vx *= Math.pow(0.06, dt); vy *= Math.pow(0.06, dt); }
-    if (uhr >= naechst) { naechst = uhr + takt * (0.7 + Math.random() * 0.6); neu(false); }
-    glanz *= Math.pow(0.15, dt);
+    uhr += dt; spin += dt * 0.12; zoom += (zoomZiel - zoom) * Math.min(1, dt * 6);
+    if (!ziehen) { ry += vy * dt * 0.0167 * 60 * 0.0167; rx += vx * dt * 0.0167 * 60 * 0.0167; vx *= Math.pow(0.05, dt); vy *= Math.pow(0.05, dt); }
+    if (uhr >= naechst && quellen.length) {
+      // dichter, je frischer die Quelle
+      naechst = uhr + takt * (0.6 + Math.random() * 0.8);
+      neu(null, null, false, gesamt === 'fehler' && Math.random() < 0.15);
+    }
+    if (uhr > jetztT) { jetztT = uhr + 4; const q = quellen[Math.floor(Math.random() * quellen.length)]; if (q) $('#jetzt').textContent = `${q.n} · ${q.u}`; }
     for (let i = teile.length - 1; i >= 0; i--) {
-      const p = teile[i]; p.t += dt / p.dur[p.phase];
-      if (p.t >= 1) { p.t = 0; p.phase++; if (p.phase === 3) { teile.splice(i, 1); glanz = Math.min(1, glanz + 0.35); continue; } }
-      const e = ease(p.t); let w;
-      if (p.phase === 0) { const b = ringPunkt(p.ein); w = bez(p.start, p.start.map((v) => v * 0.7), [b[0] * 1.35, b[1] + 0.25, b[2] * 1.35], b, e); }
-      else if (p.phase === 1) w = ringPunkt(p.ein + p.weg * e);
-      else { const a = ringPunkt(ZIEL_A); w = bez(a, [1.3, 0, 0.25], [1.6, 0, 0.05], ZIEL[0], e); }
-      p.w = w; p.spur.unshift(w); if (p.spur.length > 12) p.spur.pop();
+      const p = teile[i]; p.t += dt / p.dur[p.ph];
+      if (p.t >= 1) { p.t = 0; p.ph++; if (p.ph === 1 && verlauf['q' + quellen[p.qi]?.id]) kurven(); if (p.ph === 4) { teile.splice(i, 1); zaehle('z' + ZIELE[p.zi].id); continue; } }
+      let s;
+      if (p.ph === 0) { const a = A.q[p.qi] || [0, CY], b = sicht(p.ein), e = ease(p.t); s = bez2(a, [a[0] + 80, a[1]], [b[0] - 90, b[1]], b, e).concat([1, -9]); s[2] = b[2]; s[3] = 0; }
+      else if (p.ph === 1) { // durch den Kern: Bogen mit Tiefe und leichtem Wirbel
+        const e = ease(p.t), v = [p.ein[0] + (p.aus[0] - p.ein[0]) * e, p.ein[1] + (p.aus[1] - p.ein[1]) * e + Math.sin(e * Math.PI) * p.wirbel * 0.5, Math.sin(e * Math.PI) * p.tief + p.aus[2] * e];
+        s = sicht(v); }
+      else if (p.ph === 2) { // sammeln am rechten Rand (Schwarm)
+        const w = uhr * 3 + i; s = sicht([p.aus[0] + Math.sin(w) * 0.03, p.aus[1] + Math.cos(w * 1.3) * 0.03, p.aus[2]]); }
+      else { const a = sicht(p.aus), b = A.z[p.zi] || [W, CY], e = easeOut(p.t); s = bez2(a, [a[0] + 90, a[1]], [b[0] - 80, b[1]], b, e).concat([a[2], 0]); }
+      p.s = s; p.spur.unshift([s[0], s[1]]); if (p.spur.length > 10) p.spur.pop();
     }
   }
 
   function zeichnen(now) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = 'rgba(5,7,11,1)'; ctx.fillRect(0, 0, W, H);
-    // Hintergrund-Glühen
-    const m = proj([0, 0, 0]);
-    const g = ctx.createRadialGradient(m[0], m[1], 0, m[0], m[1], S * 1.9 * zoom);
-    g.addColorStop(0, `rgba(${C},.10)`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    // Raster ganz zart
+    ctx.strokeStyle = 'rgba(255,255,255,.025)'; ctx.lineWidth = 1;
+    for (let x = (CX % 40); x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 64); ctx.lineTo(x, H - 54); ctx.stroke(); }
+    // Leitungen Quelle → Kugel, Kugel → Ziel
+    const Rk = R * zoom * CAM / CAM;
+    ctx.lineWidth = 1.1;
+    quellen.forEach((q, i) => { const a = A.q[i]; if (!a) return; const ey = (i - (quellen.length - 1) / 2) / Math.max(1, quellen.length) * 1.1, b = sicht([-Math.sqrt(Math.max(0.05, 1 - ey * ey)) * 0.98, ey, 0]);
+      const g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, `rgba(${C},.45)`); g.addColorStop(1, `rgba(${C},.06)`);
+      ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.bezierCurveTo(a[0] + 80, a[1], b[0] - 90, b[1], b[0], b[1]); ctx.stroke(); });
+    ZIELE.forEach((z, i) => { const b = A.z[i]; if (!b) return; const zy = (i - (ZIELE.length - 1) / 2) / ZIELE.length * 0.9, a = sicht([0.98, zy, 0]);
+      const g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, `rgba(${C},.06)`); g.addColorStop(1, `rgba(${C},.45)`);
+      ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.bezierCurveTo(a[0] + 90, a[1], b[0] - 80, b[1], b[0], b[1]); ctx.stroke(); });
+    // Kern-Glühen
+    const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, Rk * 1.25);
+    g.addColorStop(0, `rgba(${C},.10)`); g.addColorStop(0.7, `rgba(${C},.035)`); g.addColorStop(1, `rgba(${C},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, Rk * 1.25, 0, 7); ctx.fill();
+    // Kugelpunkte (hinten zuerst)
+    const welle = now / 1600;
+    const P = PKT.map((p) => { const v = dreh(p); return [sicht(v), v, p]; }).sort((a, b) => b[1][2] - a[1][2]);
+    for (const [s, v, p] of P) {
+      const vorn = (1 - v[2]) / 2; // 0 hinten … 1 vorn
+      const glanz = 0.5 + 0.5 * Math.sin(p[1] * 7 + welle * 2);
+      const a = 0.07 + 0.75 * vorn * vorn * (0.6 + 0.4 * glanz);
+      ctx.fillStyle = vorn > 0.5 ? `rgba(${[0, 1, 2].map((i) => Math.round(C[i] + (255 - C[i]) * 0.55))},${a})` : `rgba(${C},${a})`;
+      ctx.fillRect(s[0] - 0.75 * s[2], s[1] - 0.75 * s[2], 1.5 * s[2], 1.5 * s[2]);
+    }
+    // Pakete
     ctx.globalCompositeOperation = 'lighter';
-    const D = [];
-    const welle = now / 1400;
-    for (const q of RING) {
-      const P = proj(ringPunkt(q.a + spin, q.r, q.h)), tief = Math.max(0, Math.min(1, (P[2] / zoom - 0.75) / 0.5));
-      const pul = 0.5 + 0.5 * Math.sin((q.a + spin) * 6 - welle * 2);
-      D.push([P[3], () => { ctx.fillStyle = `rgba(${C},${(0.12 + 0.35 * pul * q.s) * (0.35 + 0.65 * tief)})`; ctx.beginPath(); ctx.arc(P[0], P[1], (q.s > 0.9 ? 1.5 : 0.9) * P[2], 0, 7); ctx.fill(); }]);
-    }
-    // Kern
-    D.push([dreh([0, 0, 0])[2], () => {
-      const r = 10 + 2 * Math.sin(now / 900);
-      const k = ctx.createRadialGradient(m[0], m[1], 0, m[0], m[1], r * 3 * zoom);
-      k.addColorStop(0, 'rgba(255,255,255,.9)'); k.addColorStop(0.2, `rgba(${C},.8)`); k.addColorStop(1, `rgba(${C},0)`);
-      ctx.fillStyle = k; ctx.beginPath(); ctx.arc(m[0], m[1], r * 3 * zoom, 0, 7); ctx.fill(); }]);
-    // Ziel (Jarvis)
-    const Z = proj(ZIEL[0]);
-    D.push([Z[3], () => {
-      const r = (6 + 10 * glanz) * Z[2];
-      const k = ctx.createRadialGradient(Z[0], Z[1], 0, Z[0], Z[1], r * 3);
-      k.addColorStop(0, 'rgba(255,255,255,.95)'); k.addColorStop(0.25, `rgba(${C},.9)`); k.addColorStop(1, `rgba(${C},0)`);
-      ctx.fillStyle = k; ctx.beginPath(); ctx.arc(Z[0], Z[1], r * 3, 0, 7); ctx.fill();
-      ctx.strokeStyle = `rgba(${C},${0.25 + 0.5 * glanz})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Z[0], Z[1], (16 + 14 * glanz) * Z[2], 0, 7); ctx.stroke(); }]);
     for (const p of teile) {
-      if (!p.w) continue; const P = proj(p.w);
-      D.push([P[3], () => {
-        const r = 2.2 * p.g * P[2];
-        for (let j = p.spur.length - 1; j > 0; j--) { const T = proj(p.spur[j]); ctx.fillStyle = `rgba(${C},${0.35 * (1 - j / p.spur.length)})`; ctx.beginPath(); ctx.arc(T[0], T[1], r * (1 - j / (p.spur.length + 3)), 0, 7); ctx.fill(); }
-        ctx.fillStyle = `rgba(${C},.25)`; ctx.beginPath(); ctx.arc(P[0], P[1], r * 3, 0, 7); ctx.fill();
-        ctx.fillStyle = 'rgba(255,250,235,.95)'; ctx.beginPath(); ctx.arc(P[0], P[1], r * 0.8, 0, 7); ctx.fill(); }]);
+      if (!p.s) continue; const col = p.f ? ROT : C, r = 1.7 * p.g * (p.s[2] || 1);
+      for (let j = p.spur.length - 1; j > 0; j--) { const T = p.spur[j]; ctx.fillStyle = `rgba(${col},${0.3 * (1 - j / p.spur.length)})`; ctx.beginPath(); ctx.arc(T[0], T[1], r * (1 - j / (p.spur.length + 3)), 0, 7); ctx.fill(); }
+      ctx.fillStyle = `rgba(${col},.22)`; ctx.beginPath(); ctx.arc(p.s[0], p.s[1], r * 3, 0, 7); ctx.fill();
+      ctx.fillStyle = p.ph >= 2 ? 'rgba(255,255,255,.95)' : `rgba(${col.map((c) => Math.min(255, c + 60))},.95)`; ctx.beginPath(); ctx.arc(p.s[0], p.s[1], r, 0, 7); ctx.fill();
     }
-    D.sort((a, b) => b[0] - a[0]); for (const d of D) d[1]();
     ctx.globalCompositeOperation = 'source-over';
-    ctx.font = '600 11px Inter, "Segoe UI", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = `rgba(${C},.85)`; ctx.fillText('JARVIS', Z[0] + 22 * Z[2], Z[1]);
   }
 
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -184,9 +270,8 @@
     if (!document.hidden) { schritt(ruhig ? dt * 0.3 : dt); zeichnen(now); }
     requestAnimationFrame(bild);
   }
-  for (let i = 0; i < 40; i++) schritt(0.05);
+  groesse(); karten(); kurven(); laden(); setInterval(laden, 5 * 60000);
   requestAnimationFrame(bild);
-  setTimeout(() => document.getElementById('unten').style.opacity = '0', 9000);
 })();
 </script>
 </body>

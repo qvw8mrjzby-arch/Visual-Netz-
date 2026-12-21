@@ -1,7 +1,7 @@
-# Jarvis-HUD: Reiter „Datenkreis“
+# Jarvis-HUD: Reiter „Brain-Kern“ (datenkreis.html)
 
-`datenkreis.html` ist ein fertiger Reiter fürs HUD: ein 3D-Ring aus Punkten, den man mit Maus oder Finger dreht.
-Datenpakete fliegen von außen hinein, laufen auf dem Ring mit und gehen am Ziel **Jarvis** hinaus.
+`datenkreis.html` ist ein fertiger Reiter fürs HUD: eine 3D-Kugel aus Punkten, die man mit Maus oder Finger dreht. Links die Datenquellen als Karten (Zähler heute + Verlauf), rechts die Ausgänge (Jarvis, Edge Lab, Gehirn).
+Datenpakete laufen aus den Quellen in die Kugel, ziehen durch den Kern, sammeln sich am rechten Rand und gehen an die Ausgänge.
 
 - **Drehen:** ziehen · **Zoom:** Mausrad · **zurücksetzen:** Doppelklick
 - **Farbe:** oben rechts Gold, Rot oder eigene Farbe (wird gemerkt)
