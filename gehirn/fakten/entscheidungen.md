@@ -2,3 +2,4 @@
 
 - 2026-11-18 · Das zweite Gehirn liegt im GitHub-Repo Visual-Netz-, weil Claude-Sitzungen auf dem iPad das Repo immer erreichen, auch wenn der PC aus ist. Der PC zieht Änderungen nach, sobald er läuft. · Quelle: Gespräch iPad
 - 2026-11-23 · Edge Lab Replay soll im hellen, weißen Apple-Look laufen; beim Öffnen kommt ein Dashboard mit allem, was ich gemacht habe, und Statistiken; das Universum (schwarzes Loch/Second Brain) ist nur noch Nebensache. · Quelle: Gespräch iPad 23.11.2026
+- 2026-12-21 · Weil GitHub geplante Läufe oft stundenlang auslässt (stündliche News kamen nur alle 4–6 Std.), plant jeder Daten-Lauf per Taktgeber selbst den nächsten; der Zeitplan bleibt als Reserve. · Quelle: Systemwächter 21.12.2026, Auswertung der Action-Läufe
