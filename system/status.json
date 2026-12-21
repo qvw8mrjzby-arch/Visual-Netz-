@@ -1,5 +1,5 @@
 {
- "erstellt": "2026-12-21T16:17:30+00:00",
+ "erstellt": "2026-12-21T16:19:55+00:00",
  "gesamt": "fehler",
  "zaehler": {
   "ok": 12,
@@ -8,8 +8,8 @@
   "fehler": 2
  },
  "hinweise": [
-  "Edge Lab Replay: Kursdaten-Archiv aktualisieren – letzter Lauf vor 1 Min.: abgebrochen · 3× in Folge nicht ok · läuft gerade",
-  "Edge Lab Replay: Marktdaten für Jarvis aktualisieren – letzter Lauf vor 1 Min.: abgebrochen · 4× in Folge nicht ok · läuft gerade"
+  "Edge Lab Replay: Kursdaten-Archiv aktualisieren – letzter Lauf vor 1 Min.: abgebrochen · 4× in Folge nicht ok · läuft gerade",
+  "Edge Lab Replay: Marktdaten für Jarvis aktualisieren – letzter Lauf vor 1 Min.: abgebrochen · 5× in Folge nicht ok · läuft gerade"
  ],
  "projekte": [
   {
@@ -71,7 +71,7 @@
      "name": "Fundamentaldaten",
      "ampel": "ok",
      "zeit": "2026-12-18T13:04:54Z",
-     "alter_h": 75.2,
+     "alter_h": 75.3,
      "max_h": 130,
      "text": "aktualisiert vor 3 Tagen"
     },
@@ -79,27 +79,27 @@
      "art": "automatik",
      "name": "Kursdaten-Archiv aktualisieren",
      "ampel": "fehler",
-     "zeit": "2026-12-21T16:14:35Z",
+     "zeit": "2026-12-21T16:17:24Z",
      "alter_h": 0.0,
      "max_h": 8,
      "ergebnis": "cancelled",
      "laeufe": 10,
-     "nicht_ok": 3,
-     "text": "letzter Lauf vor 1 Min.: abgebrochen · 3× in Folge nicht ok · läuft gerade",
-     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/50843493189"
+     "nicht_ok": 4,
+     "text": "letzter Lauf vor 1 Min.: abgebrochen · 4× in Folge nicht ok · läuft gerade",
+     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/50844078502"
     },
     {
      "art": "automatik",
      "name": "Marktdaten für Jarvis aktualisieren",
      "ampel": "fehler",
-     "zeit": "2026-12-21T16:14:34Z",
+     "zeit": "2026-12-21T16:17:22Z",
      "alter_h": 0.0,
      "max_h": 6,
      "ergebnis": "cancelled",
      "laeufe": 10,
-     "nicht_ok": 4,
-     "text": "letzter Lauf vor 1 Min.: abgebrochen · 4× in Folge nicht ok · läuft gerade",
-     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/50843489264"
+     "nicht_ok": 5,
+     "text": "letzter Lauf vor 1 Min.: abgebrochen · 5× in Folge nicht ok · läuft gerade",
+     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/50844073703"
     },
     {
      "art": "automatik",
@@ -183,7 +183,7 @@
    "repo": "qvw8mrjzby-arch/Visual-Netz-",
    "live": "https://claude.ai/artifact/48xkKwWWLmwXRur1AgnDrC",
    "ampel": "ok",
-   "letzte_aenderung": "2026-12-21T16:17:14Z",
+   "letzte_aenderung": "2026-12-21T16:19:36Z",
    "punkte": [
     {
      "art": "daten",
@@ -198,14 +198,14 @@
      "art": "automatik",
      "name": "Systemwächter",
      "ampel": "ok",
-     "zeit": "2026-12-21T16:14:33Z",
+     "zeit": "2026-12-21T16:17:21Z",
      "alter_h": 0.0,
      "max_h": 8,
      "ergebnis": "success",
-     "laeufe": 4,
+     "laeufe": 5,
      "nicht_ok": 0,
      "text": "letzter Lauf vor 1 Min.: erfolgreich · läuft gerade",
-     "link": "https://github.com/qvw8mrjzby-arch/Visual-Netz-/actions/runs/50843485265"
+     "link": "https://github.com/qvw8mrjzby-arch/Visual-Netz-/actions/runs/50844069763"
     }
    ]
   },
