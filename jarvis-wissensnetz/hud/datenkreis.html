@@ -33,6 +33,12 @@
   .karte .u { font-size: 9.5px; color: rgba(var(--ink), .4); margin-top: 1px; }
   .karte .amp { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
   .karte svg { display: block; width: 100%; height: 22px; margin-top: 3px; }
+  .dicht .karte { padding: 6px 10px 4px; } .dicht .karte svg { height: 15px; } .dicht .karte .w { font-size: 16px; }
+  .karte .plus { position: absolute; right: 10px; top: -4px; font-size: 11px; font-weight: 700; color: rgb(var(--c)); text-shadow: 0 0 10px rgba(var(--c), .8); animation: plus 1.6s ease-out forwards; pointer-events: none; }
+  @keyframes plus { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+  .karte.schub { border-color: rgba(var(--c), .8); background: rgba(var(--c), .09); box-shadow: 0 0 22px rgba(var(--c), .18); }
+  .neu { position: fixed; top: 58px; left: 50%; transform: translate(-50%, -8px); padding: 5px 12px; border: 1px solid rgba(var(--c), .5); background: rgba(5,7,11,.85); color: rgb(var(--c)); font-size: 11px; letter-spacing: .14em; opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; z-index: 2; }
+  .neu.an { opacity: 1; transform: translate(-50%, 0); }
   .fuss { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 18px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 10px; color: rgba(var(--ink), .45); pointer-events: none; }
   .fuss .jetzt { color: rgba(var(--c), .95); letter-spacing: .16em; }
   .fuss .leg { margin-left: auto; display: flex; gap: 14px; }
@@ -57,6 +63,7 @@
 </div>
 <div class="spalte links" id="quellen"><h4><span>QUELLEN HEUTE</span><span id="qsum">Σ 0</span></h4></div>
 <div class="spalte rechts" id="ziele"><h4><span>AUSGANG HEUTE</span><span id="zsum">Σ 0</span></h4></div>
+<div class="neu" id="neu"></div>
 <div class="fuss">
   <span class="jetzt">LIEST</span><span id="jetzt">—</span>
   <span class="leg"><span><i style="background:rgba(var(--c),.9)"></i>Datenpaket</span><span><i style="background:#fff"></i>verarbeitet</span><span><i style="background:#ff4048"></i>Fehler</span><span>ziehen = drehen · Rad = Zoom · Doppelklick = zurück</span></span>
@@ -126,7 +133,7 @@
 
   /* ---------- Systemlage ---------- */
   const URLS = ['../system/status.json', '../../system/status.json', 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json'];
-  let takt = 0.6, gesamt = 'unbekannt';
+  let takt = 0.6, gesamt = 'unbekannt', elOk = false, elZeit = 0; const neueDaten = [];
   async function laden() {
     let s = null;
     for (const u of URLS) { try { const r = await fetch(u + (u.startsWith('http') ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (r.ok) { s = await r.json(); break; } } catch { } }
@@ -135,13 +142,67 @@
     const neu = [];
     for (const p of s.projekte || []) for (const x of p.punkte || []) if (x.art === 'daten' && !p.pausiert) neu.push({ id: (p.id + '-' + x.name).replace(/[^a-z0-9]+/gi, '').toLowerCase(), n: KURZ[x.name] || x.name, a: x.ampel, u: alterText(x.alter_h), alter: x.alter_h });
     if (neu.length) quellen = neu.slice(0, 6);
+    quellen.push({ id: 'edgelab-push', n: 'Edge Lab', a: elOk ? 'ok' : 'lokal', u: elZeit ? 'Push ' + alterText((Date.now() - elZeit) / 3.6e6) : 'Push ans HUD' });
+    $('#quellen').classList.toggle('dicht', quellen.length > 6);
+    // neue Daten seit dem letzten Blick? → Datenschub aus genau dieser Quelle
+    let alt = {}; try { alt = JSON.parse(localStorage.getItem('datenkreis.zeiten') || '{}'); } catch { }
+    const jetzt = {};
+    for (const p of s.projekte || []) for (const x of p.punkte || []) if (x.art === 'daten' && x.zeit) {
+      const id = (p.id + '-' + x.name).replace(/[^a-z0-9]+/gi, '').toLowerCase(); jetzt[id] = x.zeit;
+      if (alt[id] && x.zeit > alt[id]) neueDaten.push(id);
+    }
+    try { localStorage.setItem('datenkreis.zeiten', JSON.stringify(jetzt)); } catch { }
     const z = s.zaehler || {}, sum = Object.values(z).reduce((a, b) => a + b, 0);
     const wort = { ok: 'alles läuft', warnung: 'Warnung', fehler: 'Fehler', unbekannt: 'unklar' }[gesamt] || gesamt;
     $('#lage').textContent = `${wort} · ${z.ok || 0}/${sum} Punkte ok · geprüft ${s.erstellt ? new Date(s.erstellt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '—'}`;
     takt = gesamt === 'ok' ? 0.16 : gesamt === 'fehler' ? 0.42 : 0.26;
     karten();
+    while (neueDaten.length) schub(neueDaten.shift(), 18);
   }
   addEventListener('resize', () => setTimeout(anker, 50));
+
+  /* ---------- Datenschub: wenn wirklich Daten fließen, kommen viele Punkte auf einmal ---------- */
+  const schuebe = []; let neuT = 0;
+  function schub(qid, anzahl = 14, ziel = null, text = null) {
+    let qi = quellen.findIndex((q) => q.id === qid || q.n.toLowerCase() === String(qid).toLowerCase());
+    if (qi < 0) qi = quellen.findIndex((q) => q.id === 'edgelab-push');
+    if (qi < 0) return;
+    const zi = ziel == null ? null : ZIELE.findIndex((z) => z.id === ziel);
+    anzahl = Math.max(1, Math.min(60, anzahl | 0));
+    schuebe.push({ qi, rest: anzahl, zi: zi >= 0 ? zi : null, t: 0 });
+    const k = $('#q-' + quellen[qi].id);
+    if (k) { k.classList.add('schub'); const b = document.createElement('span'); b.className = 'plus'; b.textContent = '+' + anzahl; k.appendChild(b);
+      setTimeout(() => b.remove(), 1700); clearTimeout(k.__s); k.__s = setTimeout(() => k.classList.remove('schub'), 2600); }
+    const n = $('#neu'); n.textContent = (text || 'NEUE DATEN · ' + quellen[qi].n.toUpperCase()) + ' · ' + anzahl + ' PAKETE'; n.classList.add('an');
+    clearTimeout(neuT); neuT = setTimeout(() => n.classList.remove('an'), 3200);
+    kernPuls = 1;
+  }
+  let kernPuls = 0;
+  window.schub = schub; // für Tests in der Konsole: schub('news', 20)
+
+  // 1) Ereignisse aus dem HUD: postMessage oder BroadcastChannel('jarvis-daten')
+  const annehmen = (d) => {
+    if (!d || typeof d !== 'object') return;
+    if (d.typ === 'daten') schub(d.quelle || 'edgelab-push', d.anzahl || 14, d.ziel || null, d.text || null);
+    if (d.type === 'edgelab-summary') { elOk = true; elZeit = Date.now(); schub('edgelab-push', 16, 'jarvis', 'EDGE LAB → HUD'); }
+  };
+  try { new BroadcastChannel('jarvis-daten').onmessage = (e) => annehmen(e.data); } catch { }
+  // 2) Edge-Lab-Push: was das Edge Lab zuletzt ans HUD geschickt hat (vom HUD-Server ausgeliefert)
+  const FEEDS = (new URLSearchParams(location.search).get('feed') || '/tools/edgelab-daten.json,/edgelab-daten.json').split(',');
+  let feedStand = null;
+  async function feedPruefen() {
+    if (location.protocol === 'file:') return;
+    for (const u of FEEDS) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue;
+        const t = await r.text(); if (!t.trim().startsWith('{')) continue;
+        elOk = true; const sig = t.length + ':' + t.slice(0, 200).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0);
+        if (feedStand && sig !== feedStand) { elZeit = Date.now(); schub('edgelab-push', 16, 'jarvis', 'EDGE LAB → HUD'); }
+        feedStand = sig; return;
+      } catch { }
+    }
+  }
+  setInterval(feedPruefen, 15000); setTimeout(feedPruefen, 1500);
 
   /* ---------- Kugel ---------- */
   let W = 0, H = 0, dpr = 1, R = 100, CX = 0, CY = 0;
@@ -201,6 +262,7 @@
     const d = e.data || {};
     if (d.typ === 'puls') { const zi = ZIELE.findIndex((z) => z.id === d.ziel); for (let i = 0; i < Math.min(12, d.anzahl || 1); i++) neu(null, zi >= 0 ? zi : null, true, !!d.fehler); }
     if (d.typ === 'farbe' && d.rgb) setFarbe(d.rgb);
+    annehmen(d);
   });
 
   function schritt(dt) {
@@ -211,7 +273,10 @@
       naechst = uhr + takt * (0.6 + Math.random() * 0.8);
       neu(null, null, false, gesamt === 'fehler' && Math.random() < 0.15);
     }
-    if (uhr > jetztT) { jetztT = uhr + 4; const q = quellen[Math.floor(Math.random() * quellen.length)]; if (q) $('#jetzt').textContent = `${q.n} · ${q.u}`; }
+    for (let i = schuebe.length - 1; i >= 0; i--) { const b = schuebe[i]; b.t -= dt; if (b.t > 0) continue;
+      b.t = 0.07 + Math.random() * 0.06; neu(b.qi, b.zi, true, false); if (--b.rest <= 0) schuebe.splice(i, 1); }
+    kernPuls *= Math.pow(0.35, dt);
+    if (uhr > jetztT) { jetztT = uhr + 4; const q = quellen[Math.floor(Math.random() * quellen.length)]; if (q) $('#jetzt').textContent = q.u ? `${q.n} · ${q.u}` : q.n; }
     for (let i = wellen.length - 1; i >= 0; i--) { const w = wellen[i]; w.r += dt * 70; w.a -= dt * 1.1; if (w.a <= 0) wellen.splice(i, 1); }
     for (let i = teile.length - 1; i >= 0; i--) {
       const p = teile[i]; p.t += dt / p.dur[p.ph];
@@ -237,14 +302,16 @@
     const Rk = R * zoom * CAM / CAM;
     ctx.lineWidth = 1.1;
     quellen.forEach((q, i) => { const a = A.q[i]; if (!a) return; const ey = (i - (quellen.length - 1) / 2) / Math.max(1, quellen.length) * 1.1, b = sicht([-Math.sqrt(Math.max(0.05, 1 - ey * ey)) * 0.98, ey, 0]);
-      const g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, `rgba(${C},.45)`); g.addColorStop(1, `rgba(${C},.06)`);
-      ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.bezierCurveTo(a[0] + 80, a[1], b[0] - 90, b[1], b[0], b[1]); ctx.stroke(); });
+      const an = schuebe.some((x) => x.qi === i) ? 1 : 0;
+      const g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, `rgba(${C},${0.45 + 0.5 * an})`); g.addColorStop(1, `rgba(${C},${0.06 + 0.3 * an})`);
+      ctx.strokeStyle = g; ctx.lineWidth = 1.1 + 1.2 * an; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.bezierCurveTo(a[0] + 80, a[1], b[0] - 90, b[1], b[0], b[1]); ctx.stroke(); });
+    ctx.lineWidth = 1.1;
     ZIELE.forEach((z, i) => { const b = A.z[i]; if (!b) return; const zy = (i - (ZIELE.length - 1) / 2) / ZIELE.length * 0.9, a = sicht([0.98, zy, 0]);
       const g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, `rgba(${C},.06)`); g.addColorStop(1, `rgba(${C},.45)`);
       ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.bezierCurveTo(a[0] + 90, a[1], b[0] - 80, b[1], b[0], b[1]); ctx.stroke(); });
     // Kern-Glühen
     const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, Rk * 1.25);
-    g.addColorStop(0, `rgba(${C},.10)`); g.addColorStop(0.7, `rgba(${C},.035)`); g.addColorStop(1, `rgba(${C},0)`);
+    g.addColorStop(0, `rgba(${C},${0.10 + 0.12 * kernPuls})`); g.addColorStop(0.7, `rgba(${C},.035)`); g.addColorStop(1, `rgba(${C},0)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, Rk * 1.25, 0, 7); ctx.fill();
     // Kugelpunkte: erst die hintere, dann die vordere Hälfte; Randlicht macht die Silhouette klar
     const a0 = ry + spin, cy = Math.cos(a0), sy = Math.sin(a0), cxr = Math.cos(rx), sxr = Math.sin(rx);
@@ -286,7 +353,7 @@
     if (!document.hidden) { schritt(ruhig ? dt * 0.3 : dt); zeichnen(now); }
     requestAnimationFrame(bild);
   }
-  groesse(); karten(); kurven(); laden(); setInterval(laden, 5 * 60000);
+  groesse(); karten(); kurven(); laden(); setInterval(laden, 2 * 60000);
   requestAnimationFrame(bild);
 })();
 </script>
