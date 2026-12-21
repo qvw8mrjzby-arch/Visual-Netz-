@@ -2,6 +2,7 @@
 
     python3 system/waechter.py            -> system/status.json + system/STATUS.md
     python3 system/waechter.py --kurz     -> nur eine Zeile ausgeben (für gehirn.py uebersicht)
+    python3 system/waechter.py --melden   -> zusätzlich Alarm als GitHub-Issue (nur in der Action, braucht GITHUB_TOKEN)
 
 Fragt die GitHub-API (öffentliche Repos, mit GITHUB_TOKEN/GH_TOKEN mehr Kontingent):
   - Daten: wann wurde die Datei/der Ordner zuletzt aktualisiert, im Vergleich zum erlaubten Alter
@@ -52,6 +53,20 @@ def api(pfad: str):
         return None
 
 
+def api_senden(methode: str, pfad: str, daten: dict):
+    """Schreibender Aufruf (POST/PATCH). Fehler werden still geschluckt (None)."""
+    if not TOKEN:
+        return None
+    req = urllib.request.Request(API + pfad, data=json.dumps(daten).encode(), method=methode,
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "systemwaechter",
+                                          "Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            return json.load(r)
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return None
+
+
 def _zeit(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
@@ -80,6 +95,22 @@ def daten_pruefen(repo: str, d: dict, jetzt: datetime) -> dict:
             "text": "aktualisiert " + _alter_text(h)}
 
 
+_JOBS: dict = {}  # Lauf-ID -> Jobs (Zwischenspeicher, spart API-Kontingent)
+MAX_JOB_ABFRAGEN = 5  # höchstens so viele abgebrochene Läufe je Workflow genauer ansehen
+
+
+def _jobs(repo: str, run_id: int):
+    if run_id not in _JOBS:
+        _JOBS[run_id] = (api(f"repos/{repo}/actions/runs/{run_id}/jobs") or {}).get("jobs")
+    return _JOBS[run_id]
+
+
+def workflows(repo: str) -> dict:
+    """Name -> ID aller Workflows des Repos (einmal je Repo abgefragt)."""
+    r = api(f"repos/{repo}/actions/workflows?per_page=100") or {}
+    return {w.get("name"): w.get("id") for w in r.get("workflows", []) if w.get("id")}
+
+
 def automatik_pruefen(runs: list[dict], a: dict, jetzt: datetime) -> dict:
     eigene = [r for r in runs if r.get("name") == a["name"]]
     if not eigene:
@@ -92,11 +123,15 @@ def automatik_pruefen(runs: list[dict], a: dict, jetzt: datetime) -> dict:
     #  - sonst (z. B. Zeitüberschreitung beim Datenabruf) bleibt es ein echter Abbruch
     eigene.sort(key=lambda r: r.get("created_at", ""), reverse=True)
     weg = set()
+    abfragen = 0
     for r in eigene[:15]:
         if r.get("conclusion") != "cancelled":
             continue
         repo = (r.get("repository") or {}).get("full_name")
-        jobs = (api(f"repos/{repo}/actions/runs/{r['id']}/jobs") or {}).get("jobs") if repo else None
+        if not repo or (r["id"] not in _JOBS and abfragen >= MAX_JOB_ABFRAGEN):
+            continue
+        abfragen += r["id"] not in _JOBS
+        jobs = _jobs(repo, r["id"])
         if jobs is None:
             continue
         gelaufen = [jb for jb in jobs if jb.get("steps")]
@@ -161,9 +196,17 @@ def projekt_pruefen(p: dict, jetzt: datetime) -> dict:
                 "ampel": "pausiert", "letzte_aenderung": None, "punkte": [], "pausiert": True}
     punkte = [daten_pruefen(repo, d, jetzt) for d in p.get("daten", [])]
     if p.get("automatik"):
-        r = api(f"repos/{repo}/actions/runs?per_page=100") or {}
-        runs = r.get("workflow_runs", [])
-        punkte += [automatik_pruefen(runs, a, jetzt) for a in p["automatik"]]
+        # Läufe je Workflow holen: ein globales Fenster (100 Läufe) reicht bei seltenen Workflows (Fund, COT) nicht
+        wf = workflows(repo)
+        alle = None
+        for a in p["automatik"]:
+            if wf.get(a["name"]):
+                runs = (api(f"repos/{repo}/actions/workflows/{wf[a['name']]}/runs?per_page=15") or {}).get("workflow_runs", [])
+            else:  # unbekannter Name (oder Liste nicht abrufbar) → wie früher aus allen Läufen suchen
+                if alle is None:
+                    alle = (api(f"repos/{repo}/actions/runs?per_page=100") or {}).get("workflow_runs", [])
+                runs = alle
+            punkte.append(automatik_pruefen(runs, a, jetzt))
     letzte = api(f"repos/{repo}/commits?per_page=1")
     aenderung = letzte[0]["commit"]["committer"]["date"] if letzte else None
     if not punkte:
@@ -215,6 +258,40 @@ def markdown(st: dict) -> str:
     return "\n".join(z)
 
 
+LABEL = "systemalarm"
+
+
+def melden(st: dict, repo: str) -> str:
+    """Alarm als GitHub-Issue: bei „fehler“ ein offenes Issue (Label systemalarm) anlegen bzw. aktualisieren,
+    bei ok/warnung ein offenes Alarm-Issue mit „wieder grün“ schließen. Ohne Token/Repo oder bei API-Fehlern: nichts."""
+    if not TOKEN or not repo:
+        return "kein Token/Repo – nicht gemeldet"
+    liste = api(f"repos/{repo}/issues?state=open&labels={LABEL}&per_page=10")
+    if not isinstance(liste, list):  # Liste nicht abrufbar → lieber nichts tun als ein zweites Issue anlegen
+        return "Issues nicht abrufbar – nicht gemeldet"
+    offen = [i for i in liste if "pull_request" not in i]
+    rot = [f"- **{p['name']}** · {x['name']}: {x['text']}" + (f" ([Lauf]({x['link']}))" if x.get("link") else "")
+           for p in st["projekte"] for x in p["punkte"] if x["ampel"] == "fehler"]
+    if st["gesamt"] == "fehler":
+        titel = "🔴 Systemalarm: " + ("; ".join(f"{p['name']} – {x['name']}" for p in st["projekte"] for x in p["punkte"]
+                                               if x["ampel"] == "fehler"))[:180]
+        text = (f"Der Systemwächter hat am {st['erstellt'][:16].replace('T', ' ')} UTC rote Punkte gefunden:\n\n"
+                + "\n".join(rot or ["- (keine Einzelheiten)"]) + "\n\nDieses Issue schließt sich selbst, sobald wieder alles grün ist.")
+        if offen:
+            api_senden("PATCH", f"repos/{repo}/issues/{offen[0]['number']}", {"title": titel, "body": text})
+            return f"Alarm-Issue #{offen[0]['number']} aktualisiert"
+        api_senden("POST", f"repos/{repo}/labels", {"name": LABEL, "color": "d73a4a", "description": "Alarm vom Systemwächter"})
+        neu = api_senden("POST", f"repos/{repo}/issues", {"title": titel, "body": text, "labels": [LABEL]})
+        return f"Alarm-Issue #{neu['number']} angelegt" if neu else "Alarm-Issue nicht angelegt (API-Fehler)"
+    if st["gesamt"] in ("ok", "warnung"):
+        for i in offen:
+            api_senden("POST", f"repos/{repo}/issues/{i['number']}/comments",
+                       {"body": f"🟢 wieder grün ({st['erstellt'][:16].replace('T', ' ')} UTC): {kurz(st)}"})
+            api_senden("PATCH", f"repos/{repo}/issues/{i['number']}", {"state": "closed", "state_reason": "completed"})
+        return f"{len(offen)} Alarm-Issue(s) geschlossen" if offen else "kein Alarm"
+    return "Lage unklar – nichts gemeldet"
+
+
 def main() -> None:
     st = pruefen()
     if "--kurz" in sys.argv:
@@ -223,6 +300,11 @@ def main() -> None:
     STATUS.write_text(json.dumps(st, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     STATUS_MD.write_text(markdown(st), encoding="utf-8")
     print(kurz(st))
+    if "--melden" in sys.argv:
+        try:
+            print(melden(st, os.environ.get("GITHUB_REPOSITORY", "")))
+        except Exception as e:  # Alarm darf den Wächter nie scheitern lassen
+            print("Melden übersprungen:", e)
 
 
 if __name__ == "__main__":

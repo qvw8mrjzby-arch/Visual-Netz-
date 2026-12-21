@@ -20,33 +20,47 @@
   .farben button.an { transform: scale(1.12); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(var(--c), .9), 0 0 14px rgba(var(--c), .6); }
   .farben label { background: conic-gradient(#ff4048, #f2ba3c, #3cf28a, #3cb8f2, #a878ff, #ff4048); }
   .farben input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .spalte { position: fixed; top: 64px; bottom: 54px; width: 190px; display: flex; flex-direction: column; justify-content: center; gap: 10px; pointer-events: none; }
+  .spalte { position: fixed; top: 64px; bottom: 54px; width: clamp(200px, 14vw, 280px); display: flex; flex-direction: column; justify-content: center; gap: 10px; pointer-events: none; }
   .spalte.links { left: 18px; } .spalte.rechts { right: 18px; }
-  .spalte h4 { margin: 0 0 2px; font-size: 9.5px; font-weight: 600; letter-spacing: .2em; color: rgba(var(--ink), .42); display: flex; justify-content: space-between; }
+  .spalte h4 { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .18em; color: #9aa3ad; display: flex; justify-content: space-between; }
   .karte { position: relative; padding: 9px 11px 7px; border: 1px solid var(--line); background: rgba(255,255,255,.018); border-radius: 3px; transition: border-color .4s, background .4s; }
   .links .karte { border-left: 2px solid rgba(var(--c), .55); }
   .rechts .karte { border-right: 2px solid rgba(var(--c), .55); }
   .karte.blitz { border-color: rgba(var(--c), .55); background: rgba(var(--c), .06); }
   .karte .z { display: flex; justify-content: space-between; align-items: baseline; }
-  .karte .n { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(var(--ink), .75); }
+  .karte .n { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(var(--ink), .8); }
   .karte .w { font-size: 18px; font-weight: 600; color: rgb(var(--ink)); font-variant-numeric: tabular-nums; }
-  .karte .u { font-size: 9.5px; color: rgba(var(--ink), .4); margin-top: 1px; }
+  .karte .u { font-size: 11px; color: #9aa3ad; margin-top: 1px; }
   .karte .amp { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
-  .karte svg { display: block; width: 100%; height: 22px; margin-top: 3px; }
+  .karte svg { display: block; width: 100%; height: 22px; margin-top: 3px; overflow: visible; }
   .dicht .karte { padding: 6px 10px 4px; } .dicht .karte svg { height: 15px; } .dicht .karte .w { font-size: 16px; }
   .karte .plus { position: absolute; right: 10px; top: -4px; font-size: 11px; font-weight: 700; color: rgb(var(--c)); text-shadow: 0 0 10px rgba(var(--c), .8); animation: plus 1.6s ease-out forwards; pointer-events: none; }
   @keyframes plus { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
   .karte.schub { border-color: rgba(var(--c), .8); background: rgba(var(--c), .09); box-shadow: 0 0 22px rgba(var(--c), .18); }
   .neu { position: fixed; top: 58px; left: 50%; transform: translate(-50%, -8px); padding: 5px 12px; border: 1px solid rgba(var(--c), .5); background: rgba(5,7,11,.85); color: rgb(var(--c)); font-size: 11px; letter-spacing: .14em; opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; z-index: 2; }
   .neu.an { opacity: 1; transform: translate(-50%, 0); }
-  .fuss { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 18px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 10px; color: rgba(var(--ink), .45); pointer-events: none; }
+  .fuss { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 18px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 11px; color: #9aa3ad; pointer-events: none; }
   .fuss .jetzt { color: rgba(var(--c), .95); letter-spacing: .16em; }
   .fuss .leg { margin-left: auto; display: flex; gap: 14px; }
   .fuss i { display: inline-block; width: 12px; height: 2px; margin-right: 5px; vertical-align: 2px; }
   @media (max-width: 760px) {
     .kopf { flex-wrap: wrap; gap: 4px 12px; } .lage { order: 3; width: 100%; } .spalte { top: 84px; }
-    .spalte { width: 118px; gap: 6px; } .spalte.links { left: 8px; } .spalte.rechts { right: 8px; }
+    .spalte { width: 150px; gap: 6px; } .spalte.links { left: 8px; } .spalte.rechts { right: 8px; }
     .karte { padding: 6px 7px 5px; } .karte .w { font-size: 14px; } .karte svg, .karte .u, .fuss .leg { display: none; }
+  }
+  /* Handy: Kugel oben, Quellen als 2-spaltiges Raster darunter, Ausgänge als eine Zeile (Positionen setzt groesse()) */
+  @media (max-width: 599px) {
+    .kopf { padding: 10px 12px; }
+    .spalte { top: auto; bottom: auto; width: auto; justify-content: flex-start; }
+    .spalte.links { left: 10px; right: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .spalte.links h4, .spalte.rechts h4 { grid-column: 1 / -1; flex-basis: 100%; }
+    .spalte.rechts { left: 10px; right: 10px; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+    .spalte.rechts .karte { flex: 1 1 0; min-width: 0; }
+    .karte { padding: 5px 8px 4px; } .karte .n { font-size: 11px; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .karte .z { gap: 6px; } .karte .w { font-size: 14px; } .links .karte { border-left-width: 2px; }
+    .rechts .karte { border-right: 1px solid var(--line); border-top: 2px solid rgba(var(--c), .55); }
+    .karte .plus { right: 6px; }
+    .fuss { padding: 8px 12px; gap: 10px; }
   }
 </style>
 </head>
@@ -65,8 +79,8 @@
 <div class="spalte rechts" id="ziele"><h4><span>AUSGANG HEUTE</span><span id="zsum">Σ 0</span></h4></div>
 <div class="neu" id="neu"></div>
 <div class="fuss">
-  <span class="jetzt">LIEST</span><span id="jetzt">—</span>
-  <span class="leg"><span><i style="background:rgba(var(--c),.9)"></i>Datenpaket</span><span><i style="background:#fff"></i>verarbeitet</span><span><i style="background:#ff4048"></i>Fehler</span><span>ziehen = drehen · Rad = Zoom · Doppelklick = zurück</span></span>
+  <span class="jetzt">LETZTE DATEN</span><span id="jetzt">—</span>
+  <span class="leg"><span><i style="background:rgba(var(--c),.9)"></i>Datenpaket</span><span><i style="background:#fff"></i>verarbeitet</span><span><i style="background:#b48cff"></i>Fehler</span><span>ziehen = drehen · Rad = Zoom · Doppelklick = zurück</span></span>
 </div>
 <script>
 /* Brain-Kern für das Jarvis-HUD.
@@ -78,17 +92,23 @@
      frame.contentWindow.postMessage({ typ: 'farbe', rgb: '255,64,72' }, '*')                */
 (() => {
   const $ = (s) => document.querySelector(s);
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches; // ruhiges Bild ohne Bewegung
   const cv = $('#cv'), ctx = cv.getContext('2d'), root = document.documentElement;
-  const ROT = [255, 64, 72];
+  const FEHLER = [180, 140, 255]; // Fehler violett – unabhängig vom Akzent (Rot ist eine Akzentfarbe)
+  const GOLD = '242,186,60';
   let C = [242, 186, 60];
+  // nur „r,g,b“ mit drei Zahlen 0–255 annehmen, sonst Gold
+  const farbeOk = (rgb) => { const m = /^\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*$/.exec(String(rgb || '')); return m && m.slice(1).every((v) => +v <= 255) ? m.slice(1).map(Number).join(',') : null; };
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
   const setFarbe = (rgb, merk = true) => {
+    rgb = farbeOk(rgb) || GOLD;
     C = rgb.split(',').map(Number); root.style.setProperty('--c', rgb);
     document.querySelectorAll('.farben button').forEach((b) => b.classList.toggle('an', b.dataset.f === rgb));
-    if (merk) try { localStorage.setItem('datenkreis.farbe', rgb); } catch { }
+    if (merk) { try { localStorage.setItem('datenkreis.farbe', rgb); } catch { } kurven(); }
   };
   document.querySelectorAll('.farben button').forEach((b) => b.onclick = () => setFarbe(b.dataset.f));
   $('#eigen').oninput = (e) => { const h = e.target.value; setFarbe([1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)).join(',')); };
-  try { setFarbe(localStorage.getItem('datenkreis.farbe') || '242,186,60', false); } catch { setFarbe('242,186,60', false); }
+  try { setFarbe(localStorage.getItem('datenkreis.farbe') || GOLD, false); } catch { setFarbe(GOLD, false); }
 
   /* ---------- Quellen & Ziele ---------- */
   const AMP = { ok: '#30c27a', warnung: '#f0a52a', fehler: '#ff4f62', unbekannt: '#8b90a0', lokal: '#6f8dff', pausiert: '#9aa0ad' };
@@ -96,23 +116,31 @@
     { id: 'kurse', n: 'Kursarchiv', a: 'unbekannt', u: 'wartet auf Daten' }, { id: 'news', n: 'News', a: 'unbekannt', u: '' },
     { id: 'kal', n: 'Kalender', a: 'unbekannt', u: '' }, { id: 'gehirn', n: 'Gehirn', a: 'unbekannt', u: '' }];
   const ZIELE = [{ id: 'jarvis', n: 'Jarvis', u: 'an Jarvis übergeben' }, { id: 'edgelab', n: 'Edge Lab', u: 'ins Dashboard' }, { id: 'gehirn', n: 'Gehirn', u: 'gemerkt' }];
-  const heute = new Date().toISOString().slice(0, 10);
+  // Zähler gelten für den heutigen Tag (Ortszeit); um Mitternacht beginnen sie neu
+  const tagHeute = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  let heute = tagHeute();
   let zahl = {}; try { const z = JSON.parse(localStorage.getItem('datenkreis.zahl') || '{}'); if (z.tag === heute) zahl = z.w || {}; } catch { }
   const sichern = () => { try { localStorage.setItem('datenkreis.zahl', JSON.stringify({ tag: heute, w: zahl })); } catch { } };
-  const verlauf = {};
+  const tagPruefen = () => { const t = tagHeute(); if (t !== heute) { heute = t; zahl = {}; sichern(); zahlenZeigen(); } };
+  // Verlauf: 24 Fächer à 5 min (= 2 Std.), nur echte Ereignisse, wird gemerkt
+  const FACH = 5 * 60000, FAECHER = 24, fach = () => Math.floor(Date.now() / FACH);
+  let verlauf = {}, verlaufFach = fach();
+  try { const v = JSON.parse(localStorage.getItem('datenkreis.verlauf') || '{}'), d = fach() - (v.f || 0);
+    if (v.w && d >= 0 && d < FAECHER) for (const [k, a] of Object.entries(v.w)) if (Array.isArray(a) && a.length === FAECHER) verlauf[k] = a.slice(d).concat(new Array(d).fill(0)).map((x) => +x || 0); } catch { }
+  const verlaufSichern = () => { try { localStorage.setItem('datenkreis.verlauf', JSON.stringify({ f: verlaufFach, w: verlauf })); } catch { } };
   const KURZ = { 'Marktdaten & News': 'News', 'Wirtschaftskalender': 'Kalender', 'Quartalszahlen': 'Quartale', 'Fundamentaldaten': 'Bilanzen', 'COT-Daten': 'COT' };
-  const alterText = (h) => h == null ? 'Alter unbekannt' : h < 1 ? `vor ${Math.round(h * 60)} min` : h < 48 ? `vor ${Math.round(h)} h` : `vor ${Math.round(h / 24)} Tagen`;
+  const alterText = (h) => h == null ? 'Alter unbekannt' : h < 1 ? `vor ${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `vor ${Math.round(h)} h` : `vor ${Math.round(h / 24)} Tagen`;
 
   function karten() {
     const mk = (box, liste, seite) => {
       box.querySelectorAll('.karte').forEach((k) => k.remove());
       for (const q of liste) {
         const d = document.createElement('div'); d.className = 'karte'; d.id = seite + '-' + q.id;
-        d.innerHTML = `<div class="z"><span class="n">${seite === 'q' ? `<span class="amp" style="background:${AMP[q.a] || AMP.unbekannt}"></span>` : ''}${q.n}</span><span class="w">0</span></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"><polyline fill="none" stroke-width="1.3" points=""/></svg><div class="u">${q.u || ''}</div>`;
-        box.appendChild(d); verlauf[seite + q.id] = verlauf[seite + q.id] || new Array(30).fill(0);
+        d.innerHTML = `<div class="z"><span class="n">${seite === 'q' ? `<span class="amp" style="background:${AMP[q.a] || AMP.unbekannt}"></span>` : ''}${esc(q.n)}</span><span class="w">0</span></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"><polygon stroke="none" points=""/><polyline fill="none" stroke-width="1.3" vector-effect="non-scaling-stroke" points=""/></svg><div class="u">${esc(q.u || '')}</div>`;
+        box.appendChild(d); verlauf[seite + q.id] = verlauf[seite + q.id] || new Array(FAECHER).fill(0);
       }
     };
-    mk($('#quellen'), quellen, 'q'); mk($('#ziele'), ZIELE, 'z'); zahlenZeigen(); kurven(); anker();
+    mk($('#quellen'), quellen, 'q'); mk($('#ziele'), ZIELE, 'z'); zahlenZeigen(); kurven(); if (W) groesse();
   }
   function zahlenZeigen() {
     let qs = 0, zs = 0;
@@ -122,14 +150,22 @@
   }
   function kurven() {
     for (const [k, arr] of Object.entries(verlauf)) {
-      const el = $('#' + k[0] + '-' + k.slice(1) + ' polyline'); if (!el) continue;
-      const mx = Math.max(1, ...arr); el.setAttribute('points', arr.map((v, i) => `${(i / (arr.length - 1) * 100).toFixed(1)},${(20 - v / mx * 17).toFixed(1)}`).join(' '));
-      el.setAttribute('stroke', `rgba(${C},.85)`);
+      const el = $('#' + k[0] + '-' + k.slice(1) + ' polyline'), fl = el && el.previousElementSibling; if (!el) continue;
+      const mx = Math.max(...arr), pts = arr.map((v, i) => `${(i / (arr.length - 1) * 100).toFixed(1)},${(20 - (mx ? v / mx : 0) * 17).toFixed(1)}`).join(' ');
+      el.setAttribute('points', pts); el.setAttribute('stroke', `rgba(${C},${mx ? 0.85 : 0.35})`);
+      // bei 0: gepunktete Grundlinie statt flachem Strich; sonst leichte Fläche (15 %)
+      if (mx) el.removeAttribute('stroke-dasharray'); else el.setAttribute('stroke-dasharray', '1.5 3');
+      if (fl) { fl.setAttribute('points', mx ? `0,20 ${pts} 100,20` : ''); fl.setAttribute('fill', `rgba(${C},.15)`); }
     }
   }
-  setInterval(() => { for (const arr of Object.values(verlauf)) { arr.shift(); arr.push(0); } kurven(); }, 10000);
+  // Fächer weiterschieben (auch wenn der Reiter lange im Hintergrund lag)
+  setInterval(() => { const f = fach(), d = Math.min(FAECHER, f - verlaufFach); if (d <= 0) return; verlaufFach = f;
+    for (const arr of Object.values(verlauf)) { arr.splice(0, d); while (arr.length < FAECHER) arr.push(0); } verlaufSichern(); kurven(); tagPruefen(); }, 20000);
   const blitz = (id) => { const e = $('#' + id); if (!e) return; e.classList.add('blitz'); clearTimeout(e.__t); e.__t = setTimeout(() => e.classList.remove('blitz'), 380); };
-  const zaehle = (k, id) => { zahl[k] = (zahl[k] || 0) + 1; const v = verlauf[k]; if (v) v[v.length - 1]++; blitz(k[0] + '-' + k.slice(1)); zahlenZeigen(); };
+  // zählt nur echte Ereignisse (Leerlauf-Pakete sind Deko und gehen hier nie hinein)
+  let sichernT = 0;
+  const zaehle = (k) => { tagPruefen(); zahl[k] = (zahl[k] || 0) + 1; const v = verlauf[k]; if (v) v[v.length - 1]++; blitz(k[0] + '-' + k.slice(1)); zahlenZeigen();
+    if (!sichernT) sichernT = setTimeout(() => { sichernT = 0; sichern(); verlaufSichern(); kurven(); }, 400); };
 
   /* ---------- Systemlage ---------- */
   const URLS = ['../system/status.json', '../../system/status.json', 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json'];
@@ -137,12 +173,16 @@
   async function laden() {
     let s = null;
     for (const u of URLS) { try { const r = await fetch(u + (u.startsWith('http') ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (r.ok) { s = await r.json(); break; } } catch { } }
-    if (!s) { $('#lage').textContent = 'keine Systemdaten · Kern läuft im Leerlauf'; takt = 0.9; karten(); return; }
+    if (!s) { $('#lage').textContent = 'keine Systemdaten · Kern läuft im Leerlauf'; takt = 0.9; quellenNeu(); karten(); return; }
     gesamt = s.gesamt || 'unbekannt';
     const neu = [];
     for (const p of s.projekte || []) for (const x of p.punkte || []) if (x.art === 'daten' && !p.pausiert) neu.push({ id: (p.id + '-' + x.name).replace(/[^a-z0-9]+/gi, '').toLowerCase(), n: KURZ[x.name] || x.name, a: x.ampel, u: alterText(x.alter_h), alter: x.alter_h });
-    if (neu.length) quellen = neu.slice(0, 6);
+    quellen = (neu.length ? neu.slice(0, 6) : quellen).filter((q) => q.id !== 'edgelab-push'); // nie doppelt
     quellen.push({ id: 'edgelab-push', n: 'Edge Lab', a: elOk ? 'ok' : 'lokal', u: elZeit ? 'Push ' + alterText((Date.now() - elZeit) / 3.6e6) : 'Push ans HUD' });
+    quellenNeu();
+    // jüngste echte Daten laut Systemzentrale → Fußzeile
+    for (const p of s.projekte || []) for (const x of p.punkte || []) if (x.art === 'daten' && x.zeit && !p.pausiert) { const t = Date.parse(x.zeit); if (t > letzte.t) letzte = { n: KURZ[x.name] || x.name, t }; }
+    letzteZeigen();
     $('#quellen').classList.toggle('dicht', quellen.length > 6);
     // neue Daten seit dem letzten Blick? → Datenschub aus genau dieser Quelle
     let alt = {}; try { alt = JSON.parse(localStorage.getItem('datenkreis.zeiten') || '{}'); } catch { }
@@ -160,16 +200,33 @@
     while (neueDaten.length) schub(neueDaten.shift(), 18);
   }
   addEventListener('resize', () => setTimeout(anker, 50));
+  // Quellenliste hat sich geändert: laufende Pakete/Schübe auf die neuen Plätze umhängen, verschwundene verwerfen
+  function quellenNeu() {
+    const idx = (id) => quellen.findIndex((q) => q.id === id);
+    for (let i = teile.length - 1; i >= 0; i--) { const j = idx(teile[i].qid); if (j < 0) teile.splice(i, 1); else teile[i].qi = j; }
+    for (let i = schuebe.length - 1; i >= 0; i--) { const j = idx(schuebe[i].qid); if (j < 0) schuebe.splice(i, 1); else schuebe[i].qi = j; }
+  }
+  // Fußzeile: welche Quelle zuletzt echte Daten geliefert hat
+  let letzte = { n: '', t: 0 };
+  function letzteZeigen() {
+    if (!letzte.t) { $('#jetzt').textContent = '—'; return; }
+    const m = Math.max(0, (Date.now() - letzte.t) / 60000);
+    $('#jetzt').textContent = `${letzte.n} · ` + (m < 1 ? 'gerade eben' : m < 90 ? `vor ${Math.round(m)} Min.` : m < 48 * 60 ? `vor ${Math.round(m / 60)} Std.` : `vor ${Math.round(m / 1440)} Tagen`);
+  }
+  setInterval(letzteZeigen, 30000);
 
   /* ---------- Datenschub: wenn wirklich Daten fließen, kommen viele Punkte auf einmal ---------- */
   const schuebe = []; let neuT = 0;
   function schub(qid, anzahl = 14, ziel = null, text = null) {
     let qi = quellen.findIndex((q) => q.id === qid || q.n.toLowerCase() === String(qid).toLowerCase());
     if (qi < 0) qi = quellen.findIndex((q) => q.id === 'edgelab-push');
-    if (qi < 0) return;
+    if (qi < 0 || !quellen[qi]) return;
     const zi = ziel == null ? null : ZIELE.findIndex((z) => z.id === ziel);
-    anzahl = Math.max(1, Math.min(60, anzahl | 0));
-    schuebe.push({ qi, rest: anzahl, zi: zi >= 0 ? zi : null, t: 0 });
+    anzahl = Math.max(1, Math.min(60, (+anzahl | 0) || 14));
+    text = text == null ? null : String(text).slice(0, 60);
+    letzte = { n: quellen[qi].n, t: Date.now() }; letzteZeigen();
+    if (ruhig) { for (let i = 0; i < anzahl; i++) { zaehle('q' + quellen[qi].id); zaehle('z' + ZIELE[zi != null && zi >= 0 ? zi : i % ZIELE.length].id); } } // ruhiges Bild: nur zählen
+    else schuebe.push({ qi, qid: quellen[qi].id, rest: anzahl, zi: zi >= 0 ? zi : null, t: 0 });
     const k = $('#q-' + quellen[qi].id);
     if (k) { k.classList.add('schub'); const b = document.createElement('span'); b.className = 'plus'; b.textContent = '+' + anzahl; k.appendChild(b);
       setTimeout(() => b.remove(), 1700); clearTimeout(k.__s); k.__s = setTimeout(() => k.classList.remove('schub'), 2600); }
@@ -180,10 +237,11 @@
   let kernPuls = 0;
   window.schub = schub; // für Tests in der Konsole: schub('news', 20)
 
-  // 1) Ereignisse aus dem HUD: postMessage oder BroadcastChannel('jarvis-daten')
+  // 1) Ereignisse aus dem HUD: postMessage oder BroadcastChannel('jarvis-daten'); Werte werden begrenzt
+  const kurz = (t, n) => (t == null ? null : String(t).slice(0, n));
   const annehmen = (d) => {
     if (!d || typeof d !== 'object') return;
-    if (d.typ === 'daten') schub(d.quelle || 'edgelab-push', d.anzahl || 14, d.ziel || null, d.text || null);
+    if (d.typ === 'daten') schub(kurz(d.quelle, 40) || 'edgelab-push', d.anzahl || 14, kurz(d.ziel, 20), kurz(d.text, 60));
     if (d.type === 'edgelab-summary') { elOk = true; elZeit = Date.now(); schub('edgelab-push', 16, 'jarvis', 'EDGE LAB → HUD'); }
   };
   try { new BroadcastChannel('jarvis-daten').onmessage = (e) => annehmen(e.data); } catch { }
@@ -196,7 +254,7 @@
       try {
         const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue;
         const t = await r.text(); if (!t.trim().startsWith('{')) continue;
-        elOk = true; const sig = t.length + ':' + t.slice(0, 200).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0);
+        elOk = true; let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; const sig = t.length + ':' + h;
         if (feedStand && sig !== feedStand) { elZeit = Date.now(); schub('edgelab-push', 16, 'jarvis', 'EDGE LAB → HUD'); }
         feedStand = sig; return;
       } catch { }
@@ -207,16 +265,37 @@
   /* ---------- Kugel ---------- */
   let W = 0, H = 0, dpr = 1, R = 100, CX = 0, CY = 0;
   const A = { q: [], z: [] };
+  let handy = false;
   function anker() {
+    if (handy) { // Handy: keine Leitungen, Pakete starten und enden am Kugelrand
+      A.q = quellen.map((_, i) => { const e = einPunkt(i); return [CX + e[0] * R * 1.32, CY + e[1] * R * 1.32]; });
+      A.z = ZIELE.map((_, i) => [CX + R * 1.32, CY + zielY(i) * R]); return;
+    }
     A.q = quellen.map((q) => { const r = $('#q-' + q.id)?.getBoundingClientRect(); return r ? [r.right, r.top + r.height / 2] : [0, 0]; });
     A.z = ZIELE.map((z) => { const r = $('#z-' + z.id)?.getBoundingClientRect(); return r ? [r.left, r.top + r.height / 2] : [W, 0]; });
   }
   const groesse = () => {
     dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
-    const spalte = W < 760 ? 118 + 8 : 190 + 18; CX = W / 2; CY = 64 + (H - 64 - 54) / 2;
-    R = Math.max(60, Math.min((H - 64 - 54) * 0.40, (W - 2 * spalte - 120) / 2)); anker();
+    handy = W < 600;
+    const ql = $('#quellen'), zl = $('#ziele');
+    if (handy) {
+      // Kugel oben (~70 vw, höchstens 55 % der Höhe), darunter Quellen-Raster und Ausgangs-Zeile
+      const kopf = $('.kopf').offsetHeight, fuss = $('.fuss').offsetHeight;
+      const hq = ql.offsetHeight, hz = zl.offsetHeight, frei = H - kopf - fuss - hq - hz - 28;
+      const D = Math.max(120, Math.min(W * 0.7, H * 0.55, frei));
+      R = D / 2 * 0.86; CX = W / 2; CY = kopf + 6 + D / 2;
+      ql.style.top = (kopf + 12 + D) + 'px'; zl.style.top = (kopf + 12 + D + hq + 8) + 'px'; $('#neu').style.top = (kopf + 6) + 'px';
+    } else {
+      ql.style.top = zl.style.top = $('#neu').style.top = '';
+      const spalte = (ql.getBoundingClientRect().width || 200) + 18; CX = W / 2; CY = 64 + (H - 64 - 54) / 2;
+      R = Math.max(60, Math.min((H - 64 - 54) * 0.40, (W - 2 * spalte - 120) / 2));
+    }
+    anker();
   };
   addEventListener('resize', groesse);
+  // Eintritt je Quelle (linke Kugelseite) und Sammelpunkt je Ziel (rechte Seite), in Kugel-Einheiten
+  const einPunkt = (qi) => { const ey = (qi - (quellen.length - 1) / 2) / Math.max(1, quellen.length) * 1.1; return [-Math.sqrt(Math.max(0.05, 1 - ey * ey)) * 0.98, ey, 0]; };
+  const zielY = (zi) => (zi - (ZIELE.length - 1) / 2) / ZIELE.length * 0.9;
   // Fibonacci-Kugel
   const N = 4200, PX = new Float32Array(N), PY = new Float32Array(N), PZ = new Float32Array(N);
   for (let i = 0; i < N; i++) { const y = 1 - (i + 0.5) / N * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963; PX[i] = Math.cos(t) * r; PY[i] = y; PZ[i] = Math.sin(t) * r; }
@@ -245,22 +324,26 @@
   const easeIn = (t) => t * t * (1.6 - 0.6 * t); // beschleunigt, endet mit Schwung
   const decel = (t) => Math.sin(t * Math.PI / 2);
   const bez2 = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map((i) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t * t * t * d[i]); };
-  const teile = []; let uhr = 0, naechst = 0, rr = 0, jetztT = 0;
-  function neu(qi, zi, gross, fehler) {
-    qi = qi ?? (rr++ % quellen.length);
-    zi = zi ?? Math.floor(Math.random() * ZIELE.length);
-    const ey = (qi - (quellen.length - 1) / 2) / Math.max(1, quellen.length) * 1.1;
-    const ex = -Math.sqrt(Math.max(0.05, 1 - ey * ey)) * 0.98;
-    const zy = (zi - (ZIELE.length - 1) / 2) / ZIELE.length * 0.9;
-    teile.push({ qi, zi, ph: 0, t: 0, ein: [ex, ey, 0], aus: [0.93 + Math.random() * 0.12, zy + (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.5],
-      tief: (Math.random() - 0.5) * 1.2, wirbel: (Math.random() - 0.5) * 0.7, dur: [1.25, 1.7 + Math.random() * 0.6, 0.5 + Math.random() * 0.9, 1.05],
-      g: gross ? 1.5 : 1, f: fehler, spur: [] });
+  const teile = []; let uhr = 0, naechst = 0, rr = 0;
+  // deko = Leerlauf-Paket (nur Bewegung, zählt nicht); echte Pakete zählen an der Quelle beim Start und am Ziel bei Ankunft
+  function neu(qi, zi, gross, fehler, deko) {
+    if (!quellen.length) return;
+    qi = qi ?? (rr++ % quellen.length); if (!quellen[qi]) return;
+    zi = zi ?? Math.floor(Math.random() * ZIELE.length); if (!ZIELE[zi]) zi = 0;
+    const zy = zielY(zi), j = () => Math.random() - 0.5;
+    // sanfte Bögen: wenig Tiefe/Wirbel; vor dem Ausgang an einem Sammelpunkt je Ziel bündeln
+    teile.push({ qi, qid: quellen[qi].id, zi, ph: 0, t: 0, ein: einPunkt(qi), aus: [0.97 + j() * 0.05, zy + j() * 0.07, j() * 0.12],
+      tief: j() * 0.45, wirbel: j() * 0.18, dur: [1.25, 1.8 + Math.random() * 0.4, 0.55 + Math.random() * 0.5, 1.05],
+      g: gross ? 1.5 : 1, f: fehler, deko: !!deko, spur: [] });
     if (teile.length > 220) teile.shift();
-    zaehle('q' + quellen[qi].id);
+    if (!deko) zaehle('q' + quellen[qi].id);
   }
+  // postMessage nur vom HUD (Elternfenster) oder von derselben Herkunft annehmen
   addEventListener('message', (e) => {
-    const d = e.data || {};
-    if (d.typ === 'puls') { const zi = ZIELE.findIndex((z) => z.id === d.ziel); for (let i = 0; i < Math.min(12, d.anzahl || 1); i++) neu(null, zi >= 0 ? zi : null, true, !!d.fehler); }
+    if (e.source !== window.parent && e.origin !== location.origin) return;
+    const d = e.data; if (!d || typeof d !== 'object') return;
+    if (d.typ === 'puls') { const zi = ZIELE.findIndex((z) => z.id === d.ziel), n = Math.max(1, Math.min(60, (+d.anzahl | 0) || 1));
+      if (ruhig) for (let i = 0; i < n; i++) zaehle('q' + quellen[rr++ % quellen.length].id); else for (let i = 0; i < n; i++) neu(null, zi >= 0 ? zi : null, true, !!d.fehler); }
     if (d.typ === 'farbe' && d.rgb) setFarbe(d.rgb);
     annehmen(d);
   });
@@ -269,26 +352,27 @@
     uhr += dt; spin += dt * 0.12; zoom += (zoomZiel - zoom) * Math.min(1, dt * 6);
     if (!ziehen) { ry += vy * dt * 0.0167 * 60 * 0.0167; rx += vx * dt * 0.0167 * 60 * 0.0167; vx *= Math.pow(0.05, dt); vy *= Math.pow(0.05, dt); }
     if (uhr >= naechst && quellen.length) {
-      // dichter, je frischer die Quelle
+      // Leerlauf: dichter Strom, je besser die Lage (Deko, zählt nicht)
       naechst = uhr + takt * (0.6 + Math.random() * 0.8);
-      neu(null, null, false, gesamt === 'fehler' && Math.random() < 0.15);
+      neu(null, null, false, gesamt === 'fehler' && Math.random() < 0.15, true);
     }
     for (let i = schuebe.length - 1; i >= 0; i--) { const b = schuebe[i]; b.t -= dt; if (b.t > 0) continue;
-      b.t = 0.07 + Math.random() * 0.06; neu(b.qi, b.zi, true, false); if (--b.rest <= 0) schuebe.splice(i, 1); }
+      b.t = 0.07 + Math.random() * 0.06; if (quellen[b.qi]) neu(b.qi, b.zi, true, false); else b.rest = 0; if (--b.rest <= 0) schuebe.splice(i, 1); }
     kernPuls *= Math.pow(0.35, dt);
-    if (uhr > jetztT) { jetztT = uhr + 4; const q = quellen[Math.floor(Math.random() * quellen.length)]; if (q) $('#jetzt').textContent = q.u ? `${q.n} · ${q.u}` : q.n; }
-    for (let i = wellen.length - 1; i >= 0; i--) { const w = wellen[i]; w.r += dt * 70; w.a -= dt * 1.1; if (w.a <= 0) wellen.splice(i, 1); }
+    // Lichtringe: nach ~600 ms weg
+    for (let i = wellen.length - 1; i >= 0; i--) { const w = wellen[i]; w.r += dt * 60; w.a -= dt * w.a0 / 0.6; if (w.a <= 0) wellen.splice(i, 1); }
     for (let i = teile.length - 1; i >= 0; i--) {
       const p = teile[i]; p.t += dt / p.dur[p.ph];
-      if (p.t >= 1) { p.t = 0; p.ph++; if (p.ph === 1 || p.ph === 3) { const w = sicht(p.ph === 1 ? p.ein : p.aus); wellen.push({ x: w[0], y: w[1], r: 2, a: p.ph === 1 ? 0.7 : 0.45 }); } if (p.ph === 1 && verlauf['q' + quellen[p.qi]?.id]) kurven(); if (p.ph === 4) { teile.splice(i, 1); zaehle('z' + ZIELE[p.zi].id); continue; } }
+      if (p.t >= 1) { p.t = 0; p.ph++; if ((p.ph === 1 || p.ph === 3) && wellen.length < 40) { const w = sicht(p.ph === 1 ? p.ein : p.aus), a0 = p.ph === 1 ? 0.6 : 0.4; wellen.push({ x: w[0], y: w[1], r: 2, a: a0, a0 }); }
+        if (p.ph === 4) { teile.splice(i, 1); if (!p.deko && ZIELE[p.zi]) zaehle('z' + ZIELE[p.zi].id); continue; } }
       let s;
-      if (p.ph === 0) { const a = A.q[p.qi] || [0, CY], b = sicht(p.ein), e = easeIn(p.t); s = bez2(a, [a[0] + 80, a[1]], [b[0] - 90, b[1]], b, e).concat([1, -9]); s[2] = b[2]; s[3] = 0; }
+      if (p.ph === 0) { const a = A.q[p.qi] || [0, CY], b = sicht(p.ein), e = easeIn(p.t), h = handy ? 0.3 : 1; s = bez2(a, [a[0] + 80 * h, a[1]], [b[0] - 90 * h, b[1]], b, e).concat([1, -9]); s[2] = b[2]; s[3] = 0; }
       else if (p.ph === 1) { // durch den Kern: Bogen mit Tiefe und leichtem Wirbel
         const e = 0.25 * p.t + 0.75 * decel(p.t), v = [p.ein[0] + (p.aus[0] - p.ein[0]) * e, p.ein[1] + (p.aus[1] - p.ein[1]) * e + Math.sin(e * Math.PI) * p.wirbel * 0.5, Math.sin(e * Math.PI) * p.tief + p.aus[2] * e];
         s = sicht(v); }
       else if (p.ph === 2) { // sammeln am rechten Rand (Schwarm)
-        const k = Math.sin(Math.PI * p.t), w = p.t * 5 + p.wirbel * 9; s = sicht([p.aus[0] + Math.sin(w) * 0.035 * k, p.aus[1] + (1 - Math.cos(w)) * 0.03 * k, p.aus[2]]); }
-      else { const a = sicht(p.aus), b = A.z[p.zi] || [W, CY], e = ease(p.t); s = bez2(a, [a[0] + 90, a[1]], [b[0] - 80, b[1]], b, e).concat([a[2], 0]); }
+        const k = Math.sin(Math.PI * p.t), w = p.t * 4 + p.wirbel * 20; s = sicht([p.aus[0] + Math.sin(w) * 0.025 * k, p.aus[1] + (1 - Math.cos(w)) * 0.02 * k, p.aus[2]]); }
+      else { const a = sicht(p.aus), b = A.z[p.zi] || [W, CY], e = ease(p.t), h = handy ? 0.3 : 1; s = bez2(a, [a[0] + 90 * h, a[1]], [b[0] - 80 * h, b[1]], b, e).concat([a[2], 0]); }
       p.s = s; p.spur.unshift([s[0], s[1]]); if (p.spur.length > 16) p.spur.pop();
     }
   }
@@ -301,12 +385,12 @@
     // Leitungen Quelle → Kugel, Kugel → Ziel
     const Rk = R * zoom * CAM / CAM;
     ctx.lineWidth = 1.1;
-    quellen.forEach((q, i) => { const a = A.q[i]; if (!a) return; const ey = (i - (quellen.length - 1) / 2) / Math.max(1, quellen.length) * 1.1, b = sicht([-Math.sqrt(Math.max(0.05, 1 - ey * ey)) * 0.98, ey, 0]);
+    if (!handy) quellen.forEach((q, i) => { const a = A.q[i]; if (!a) return; const b = sicht(einPunkt(i));
       const an = schuebe.some((x) => x.qi === i) ? 1 : 0;
       const g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, `rgba(${C},${0.45 + 0.5 * an})`); g.addColorStop(1, `rgba(${C},${0.06 + 0.3 * an})`);
       ctx.strokeStyle = g; ctx.lineWidth = 1.1 + 1.2 * an; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.bezierCurveTo(a[0] + 80, a[1], b[0] - 90, b[1], b[0], b[1]); ctx.stroke(); });
     ctx.lineWidth = 1.1;
-    ZIELE.forEach((z, i) => { const b = A.z[i]; if (!b) return; const zy = (i - (ZIELE.length - 1) / 2) / ZIELE.length * 0.9, a = sicht([0.98, zy, 0]);
+    if (!handy) ZIELE.forEach((z, i) => { const b = A.z[i]; if (!b) return; const a = sicht([0.98, zielY(i), 0]);
       const g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, `rgba(${C},.06)`); g.addColorStop(1, `rgba(${C},.45)`);
       ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.bezierCurveTo(a[0] + 90, a[1], b[0] - 80, b[1], b[0], b[1]); ctx.stroke(); });
     // Kern-Glühen
@@ -335,25 +419,27 @@
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
     for (const p of teile) {
-      if (!p.s) continue; const col = p.f ? ROT : C, r = 1.35 * p.g * (p.s[2] || 1), L = p.spur.length;
+      if (!p.s) continue; const col = p.f ? FEHLER : C, r = 1.35 * p.g * (p.s[2] || 1), L = p.spur.length;
       for (let j = 1; j < L; j++) { const A0 = p.spur[j - 1], B0 = p.spur[j], f = 1 - j / L;
         ctx.strokeStyle = `rgba(${col},${0.55 * f * f})`; ctx.lineWidth = r * 1.6 * f + 0.3; ctx.beginPath(); ctx.moveTo(A0[0], A0[1]); ctx.lineTo(B0[0], B0[1]); ctx.stroke(); }
       ctx.fillStyle = `rgba(${col},.16)`; ctx.beginPath(); ctx.arc(p.s[0], p.s[1], r * 3.4, 0, 7); ctx.fill();
       ctx.fillStyle = p.ph >= 2 ? 'rgba(255,255,255,.96)' : `rgba(${col.map((c) => Math.min(255, c + 70))},.96)`; ctx.beginPath(); ctx.arc(p.s[0], p.s[1], r, 0, 7); ctx.fill();
     }
     // Lichtringe
-    for (const w of wellen) { ctx.strokeStyle = `rgba(${C},${0.5 * w.a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 7); ctx.stroke(); }
+    for (const w of wellen) { ctx.strokeStyle = `rgba(${C},${0.5 * Math.max(0, w.a)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 7); ctx.stroke(); }
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let last = performance.now();
+  let last = performance.now(), gemalt = 0, fehlerT = 0;
   function bild(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!document.hidden) { schritt(ruhig ? dt * 0.3 : dt); zeichnen(now); }
+    // nie dauerhaft stehen bleiben: Fehler melden (höchstens alle 5 s), nächstes Bild trotzdem anfordern
+    try {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!document.hidden && (!ruhig || now - gemalt > 250)) { gemalt = now; schritt(ruhig ? 0 : dt); zeichnen(now); } // ruhig: ≤ 4 Bilder/s, steht still
+    } catch (e) { if (now - fehlerT > 5000) { fehlerT = now; console.error('Brain-Kern:', e); } }
     requestAnimationFrame(bild);
   }
-  groesse(); karten(); kurven(); laden(); setInterval(laden, 2 * 60000);
+  W = innerWidth; karten(); kurven(); laden(); setInterval(laden, 2 * 60000);
   requestAnimationFrame(bild);
 })();
 </script>
