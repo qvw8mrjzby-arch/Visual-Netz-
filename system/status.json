@@ -1,5 +1,5 @@
 {
- "erstellt": "2026-12-21T16:39:51+00:00",
+ "erstellt": "2026-12-21T16:40:58+00:00",
  "gesamt": "ok",
  "zaehler": {
   "ok": 14,
@@ -16,7 +16,7 @@
    "repo": "qvw8mrjzby-arch/edge-lab-replay",
    "live": "https://qvw8mrjzby-arch.github.io/edge-lab-replay/",
    "ampel": "ok",
-   "letzte_aenderung": "2026-12-21T16:29:31Z",
+   "letzte_aenderung": "2026-12-21T16:40:14Z",
    "punkte": [
     {
      "art": "daten",
@@ -32,18 +32,18 @@
      "name": "Marktdaten & News",
      "ampel": "ok",
      "zeit": "2026-12-21T15:55:25Z",
-     "alter_h": 0.7,
+     "alter_h": 0.8,
      "max_h": 12,
-     "text": "aktualisiert vor 42 Min."
+     "text": "aktualisiert vor 48 Min."
     },
     {
      "art": "daten",
      "name": "Wirtschaftskalender",
      "ampel": "ok",
      "zeit": "2026-12-21T15:55:25Z",
-     "alter_h": 0.7,
+     "alter_h": 0.8,
      "max_h": 72,
-     "text": "aktualisiert vor 42 Min."
+     "text": "aktualisiert vor 48 Min."
     },
     {
      "art": "daten",
@@ -59,7 +59,7 @@
      "name": "COT-Daten",
      "ampel": "ok",
      "zeit": "2026-12-19T15:37:26Z",
-     "alter_h": 49.0,
+     "alter_h": 49.1,
      "max_h": 200,
      "text": "aktualisiert vor 2 Tagen"
     },
@@ -82,7 +82,7 @@
      "ergebnis": "success",
      "laeufe": 10,
      "nicht_ok": 0,
-     "text": "letzter Lauf vor 48 Min.: erfolgreich · läuft gerade · 5 verdrängt (kein Fehler)",
+     "text": "letzter Lauf vor 48 Min.: erfolgreich · läuft gerade · 7 verdrängt (kein Fehler)",
      "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/50839149356"
     },
     {
@@ -95,7 +95,7 @@
      "ergebnis": "success",
      "laeufe": 10,
      "nicht_ok": 0,
-     "text": "letzter Lauf vor 48 Min.: erfolgreich · läuft gerade · 6 verdrängt (kein Fehler)",
+     "text": "letzter Lauf vor 48 Min.: erfolgreich · läuft gerade · 8 verdrängt (kein Fehler)",
      "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/50839149353"
     },
     {
@@ -106,9 +106,9 @@
      "alter_h": 0.8,
      "max_h": 30,
      "ergebnis": "success",
-     "laeufe": 8,
-     "nicht_ok": 7,
-     "text": "letzter Lauf vor 48 Min.: erfolgreich · davor 7 von 8 nicht ok",
+     "laeufe": 7,
+     "nicht_ok": 6,
+     "text": "letzter Lauf vor 48 Min.: erfolgreich · davor 6 von 7 nicht ok",
      "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/50839149434"
     },
     {
@@ -116,7 +116,7 @@
      "name": "COT-Daten (CFTC) aktualisieren",
      "ampel": "ok",
      "zeit": "2026-12-19T15:37:03Z",
-     "alter_h": 49.0,
+     "alter_h": 49.1,
      "max_h": 200,
      "ergebnis": "success",
      "laeufe": 2,
@@ -147,7 +147,7 @@
      "ergebnis": "success",
      "laeufe": 10,
      "nicht_ok": 0,
-     "text": "letzter Lauf vor 12 Min.: erfolgreich",
+     "text": "letzter Lauf vor 12 Min.: erfolgreich · läuft gerade",
      "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/50846507180"
     }
    ]
@@ -180,16 +180,16 @@
    "repo": "qvw8mrjzby-arch/Visual-Netz-",
    "live": "https://claude.ai/artifact/48xkKwWWLmwXRur1AgnDrC",
    "ampel": "ok",
-   "letzte_aenderung": "2026-12-21T16:22:10Z",
+   "letzte_aenderung": "2026-12-21T16:40:18Z",
    "punkte": [
     {
      "art": "daten",
      "name": "Gehirn",
      "ampel": "ok",
-     "zeit": "2026-12-21T16:17:05Z",
-     "alter_h": 0.4,
+     "zeit": "2026-12-21T16:40:18Z",
+     "alter_h": 0.0,
      "max_h": null,
-     "text": "aktualisiert vor 24 Min."
+     "text": "aktualisiert vor 1 Min."
     },
     {
      "art": "automatik",
@@ -201,7 +201,7 @@
      "ergebnis": "success",
      "laeufe": 7,
      "nicht_ok": 0,
-     "text": "letzter Lauf vor 18 Min.: erfolgreich",
+     "text": "letzter Lauf vor 18 Min.: erfolgreich · läuft gerade",
      "link": "https://github.com/qvw8mrjzby-arch/Visual-Netz-/actions/runs/50844984273"
     }
    ]
@@ -213,7 +213,7 @@
    "repo": "qvw8mrjzby-arch/desktop-tutorial",
    "live": "",
    "ampel": "lokal",
-   "letzte_aenderung": "2026-10-18T12:20:27Z",
+   "letzte_aenderung": null,
    "punkte": []
   }
  ]
