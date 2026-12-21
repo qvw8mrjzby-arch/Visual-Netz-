@@ -1,6 +1,6 @@
 # Systemstatus
 
-Stand: 2026-12-21 16:03 UTC · 🟢 System: 14 ok
+Stand: 2026-12-21 16:04 UTC · 🟢 System: 14 ok
 
 ## 🟢 Edge Lab Replay
 Backtesting-Terminal mit Jarvis-Copilot, Journal und Pass · https://qvw8mrjzby-arch.github.io/edge-lab-replay/
@@ -30,7 +30,7 @@ Live-Marktlage, News, Alarme aufs Handy und Jarvis als Sprach-Gehirn (pausiert �
 Fakten, Notizen, Gespräche – Quelle für Jarvis auf dem PC und Claude auf dem iPad · https://claude.ai/artifact/48xkKwWWLmwXRur1AgnDrC
 
 - 🟢 Daten · Gehirn: aktualisiert vor 12 Min.
-- 🟢 Automatik · Systemwächter: letzter Lauf vor 1 Min.: erfolgreich
+- 🟢 Automatik · Systemwächter: letzter Lauf vor 6 Min.: erfolgreich
 
 ## 💻 FitTrack
 Kalorien- und Fitness-Tracker mit KI-Foto-Erkennung
