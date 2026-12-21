@@ -1,6 +1,6 @@
 # Systemstatus
 
-Stand: 2026-12-21 16:17 UTC · 🔴 System: 12 ok, 2 Fehler – Edge Lab Replay: Kursdaten-Archiv aktualisieren – letzter Lauf vor 1 Min.: abgebrochen · 3× in Folge nicht ok · läuft gerade; Edge Lab Replay: Marktdaten für Jarvis aktualisieren – letzter Lauf vor 1 Min.: abgebrochen · 4× in Folge nicht ok · läuft gerade
+Stand: 2026-12-21 16:19 UTC · 🔴 System: 12 ok, 2 Fehler – Edge Lab Replay: Kursdaten-Archiv aktualisieren – letzter Lauf vor 1 Min.: abgebrochen · 4× in Folge nicht ok · läuft gerade; Edge Lab Replay: Marktdaten für Jarvis aktualisieren – letzter Lauf vor 1 Min.: abgebrochen · 5× in Folge nicht ok · läuft gerade
 
 ## 🔴 Edge Lab Replay
 Backtesting-Terminal mit Jarvis-Copilot, Journal und Pass · https://qvw8mrjzby-arch.github.io/edge-lab-replay/
@@ -11,8 +11,8 @@ Backtesting-Terminal mit Jarvis-Copilot, Journal und Pass · https://qvw8mrjzby-
 - 🟢 Daten · Quartalszahlen: aktualisiert vor 24 Min.
 - 🟢 Daten · COT-Daten: aktualisiert vor 2 Tagen
 - 🟢 Daten · Fundamentaldaten: aktualisiert vor 3 Tagen
-- 🔴 Automatik · Kursdaten-Archiv aktualisieren: letzter Lauf vor 1 Min.: abgebrochen · 3× in Folge nicht ok · läuft gerade
-- 🔴 Automatik · Marktdaten für Jarvis aktualisieren: letzter Lauf vor 1 Min.: abgebrochen · 4× in Folge nicht ok · läuft gerade
+- 🔴 Automatik · Kursdaten-Archiv aktualisieren: letzter Lauf vor 1 Min.: abgebrochen · 4× in Folge nicht ok · läuft gerade
+- 🔴 Automatik · Marktdaten für Jarvis aktualisieren: letzter Lauf vor 1 Min.: abgebrochen · 5× in Folge nicht ok · läuft gerade
 - 🟢 Automatik · Quartalszahlen aktualisieren: letzter Lauf vor 24 Min.: erfolgreich · davor 7 von 8 nicht ok
 - 🟢 Automatik · COT-Daten (CFTC) aktualisieren: letzter Lauf vor 2 Tagen: erfolgreich
 - 🟢 Automatik · Fundamentaldaten (Aktien-Analyse) aktualisieren: letzter Lauf vor 3 Tagen: erfolgreich
