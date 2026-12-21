@@ -84,7 +84,30 @@ def automatik_pruefen(runs: list[dict], a: dict, jetzt: datetime) -> dict:
     eigene = [r for r in runs if r.get("name") == a["name"]]
     if not eigene:
         return {"art": "automatik", "name": a["name"], "ampel": "unbekannt", "text": "noch kein Lauf gefunden"}
-    fertig = [r for r in eigene if r.get("status") == "completed"]
+    # Abgebrochen, weil schon ein neuerer Lauf da ist („verdrängt“), ist kein Fehler: GitHub ersetzt wartende Läufe
+    # derselben Gruppe durch den neuesten. Solche Läufe werden übersprungen, wenn es einen neueren Lauf gibt.
+    # Abgebrochene Läufe genauer ansehen (über ihre Jobs):
+    #  - kein Job hat je einen Schritt ausgeführt → „verdrängt“ (GitHub hat einen wartenden Lauf durch einen neueren ersetzt)
+    #  - alle Jobs außer dem Taktgeber waren erfolgreich → zählt als Erfolg (nur die Pause wurde beendet)
+    #  - sonst (z. B. Zeitüberschreitung beim Datenabruf) bleibt es ein echter Abbruch
+    eigene.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+    weg = set()
+    for r in eigene[:15]:
+        if r.get("conclusion") != "cancelled":
+            continue
+        repo = (r.get("repository") or {}).get("full_name")
+        jobs = (api(f"repos/{repo}/actions/runs/{r['id']}/jobs") or {}).get("jobs") if repo else None
+        if jobs is None:
+            continue
+        gelaufen = [jb for jb in jobs if jb.get("steps")]
+        if not gelaufen:
+            weg.add(r["id"])
+        elif all(jb.get("conclusion") == "success" for jb in gelaufen if jb.get("name") != "takt"):
+            r["conclusion"] = "success"
+    verdraengt = len(weg)
+    fertig = [r for r in eigene if r.get("status") == "completed" and r["id"] not in weg]
+    if not fertig:
+        fertig = [r for r in eigene if r.get("status") == "completed"]
     letzter = fertig[0] if fertig else eigene[0]
     zaehl = {"success": 0, "failure": 0, "cancelled": 0, "andere": 0}
     for r in fertig[:10]:
@@ -121,6 +144,8 @@ def automatik_pruefen(runs: list[dict], a: dict, jetzt: datetime) -> dict:
         text += f" · davor {schlecht} von {len(fertig[:10])} nicht ok"
     if any(r.get("status") != "completed" for r in eigene):
         text += " · läuft gerade"
+    if verdraengt:
+        text += f" · {verdraengt} verdrängt (kein Fehler)"
     return {"art": "automatik", "name": a["name"], "ampel": ampel, "zeit": letzter["created_at"], "alter_h": h,
             "max_h": mx, "ergebnis": ergebnis, "laeufe": len(fertig[:10]), "nicht_ok": schlecht, "text": text,
             "link": letzter.get("html_url", "")}
