@@ -182,12 +182,42 @@ kbd { font-family: var(--f-daten); font-size: 10.5px; padding: 1px 6px; border-r
 .protokoll h3 { font-size: 13px; font-family: var(--f-daten); letter-spacing: 0.14em; text-transform: uppercase; color: var(--leise); font-weight: 500; padding-top: 10px; }
 .leer { color: var(--leise); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .antenne::before, .etage.an .arm, .etage.an .zeilen { animation: none; } }
+
+/* ---------- System (Wächter über alle Projekte) ---------- */
+.sys-kopf { display: grid; grid-template-columns: 1fr minmax(220px, 420px); gap: 24px; align-items: end; }
+.sys-herz { height: 92px; width: 100%; display: block; }
+.sys-ges { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--leise); font-size: 14px; }
+.sys-ges b { color: var(--text); font-weight: 600; }
+.sys-hinweise { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sys-hinweise li { font-size: 13.5px; padding: 9px 12px; border-radius: 10px; background: rgba(255,190,80,0.07); border: 1px solid rgba(255,190,80,0.18); color: #f3dcb0; }
+.sys-hinweise li.f { background: rgba(255,90,90,0.08); border-color: rgba(255,90,90,0.22); color: #ffc9c9; }
+.sys-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.sys-karte { position: relative; border-radius: 18px; padding: 20px 20px 16px; background: var(--glas); border: 1px solid var(--glas-rand); overflow: hidden; display: grid; gap: 12px; align-content: start; }
+.sys-karte::before { content: ""; position: absolute; inset: -40% -40% auto auto; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, var(--c) 0%, transparent 68%); opacity: 0.16; pointer-events: none; }
+.sys-karte h3 { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.sys-karte .rolle { color: var(--leise); font-size: 13.5px; margin-top: -6px; }
+.sys-karte a.live { color: var(--leise); font-size: 12.5px; font-family: var(--f-daten); text-decoration: none; overflow-wrap: anywhere; }
+.sys-karte a.live:hover { color: var(--text); }
+.sys-orb { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, transparent), 0 0 16px var(--c); flex: none; }
+.sys-orb.puls { animation: sysPuls 1.8s ease-in-out infinite; }
+@keyframes sysPuls { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--c) 6%, transparent), 0 0 26px var(--c); } }
+.sys-punkte { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.sys-punkte li { display: grid; grid-template-columns: 8px 1fr; column-gap: 10px; row-gap: 3px; align-items: center; font-size: 13.5px; }
+.sys-punkte li i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.sys-punkte li span { min-width: 0; }
+.sys-punkte li small { grid-column: 2; color: var(--leise); font-size: 12px; }
+.sys-punkte .art { font-family: var(--f-daten); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sehr-leise); margin-right: 6px; }
+.sys-balken { grid-column: 2; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.07); overflow: hidden; }
+.sys-balken b { display: block; height: 100%; background: var(--c); border-radius: 3px; }
+.sys-leer { color: var(--leise); font-size: 13.5px; }
+@media (max-width: 760px) { .sys-kopf { grid-template-columns: 1fr; } .sys-raster { grid-template-columns: 1fr; } }
 </style>
 
 <nav class="tabs" aria-label="Ansicht wählen">
   <a href="#gehirn" id="tab-gehirn" aria-current="page">Gehirn</a>
   <a href="#agenten" id="tab-agenten"><i class="live-punkt" id="tab-live"></i>Agenten</a>
   <a href="#radar" id="tab-radar">Radar</a>
+  <a href="#system" id="tab-system"><i class="sys-orb" id="tab-sys-orb" style="--c:#555a68;width:7px;height:7px"></i>System</a>
 </nav>
 
 <section class="kosmos" id="kosmos" aria-label="Gehirn als Sternenkarte">
@@ -234,6 +264,18 @@ kbd { font-family: var(--f-daten); font-size: 10.5px; padding: 1px 6px; border-r
   <div class="radar-leer" id="radar-leer" hidden></div>
   <aside class="betrieb-karte" id="betrieb-karte" hidden aria-live="polite"></aside>
   <button class="radar-knopf" type="button" id="radar-neu">Neu scannen</button>
+</section>
+
+<section class="unten" id="system-ansicht" aria-label="Systemzentrale" hidden>
+  <div class="unten-innen">
+    <div class="sys-kopf">
+      <div class="ueberschrift"><span class="etikett">Systemzentrale · Wächter über alle Projekte</span><h2 id="sys-titel">Systemstatus</h2><div class="sys-ges" id="sys-ges"></div></div>
+      <canvas class="sys-herz" id="sys-herz" aria-label="Herzschlag des Systems, Farbe zeigt den Gesamtstatus"></canvas>
+    </div>
+    <ul class="sys-hinweise" id="sys-hinweise"></ul>
+    <div class="sys-raster" id="sys-raster"></div>
+    <p class="fuss" id="sys-fuss"></p>
+  </div>
 </section>
 
 <section class="unten" id="agenten-ansicht" aria-label="Agenten-Zentrale" hidden>
@@ -969,13 +1011,70 @@ function betriebZeigen() {
 })();
 radarText();
 
-/* ---------- Ansicht umschalten (#gehirn / #agenten / #radar) ---------- */
+/* ---------- Systemzentrale ---------- */
+const systemAnsicht = document.getElementById("system-ansicht");
+const SYS_FARBE = { ok: "#5df2a0", warnung: "#ffc05a", fehler: "#ff5d6c", unbekannt: "#6b7080" };
+const SYS_WORT = { ok: "Alles läuft", warnung: "Läuft, mit Warnungen", fehler: "Braucht Aufmerksamkeit", unbekannt: "Noch nicht geprüft" };
+function sysAlter(h) { return h == null ? "" : h < 1 ? Math.max(1, Math.round(h * 60)) + " Min." : h < 48 ? Math.round(h) + " Std." : Math.round(h / 24) + " Tage"; }
+function systemBauen() {
+  const S = DATEN.system, raster = document.getElementById("sys-raster");
+  const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const orb = document.getElementById("tab-sys-orb");
+  if (!S || !S.projekte) { raster.innerHTML = '<p class="sys-leer">Noch kein Systemcheck. In einer Claude-Sitzung <code>python3 gehirn.py system</code> ausführen, dann das Dashboard neu bauen.</p>'; return; }
+  orb.style.setProperty("--c", SYS_FARBE[S.gesamt]);
+  if (S.gesamt === "fehler") orb.classList.add("puls");
+  document.getElementById("sys-titel").textContent = SYS_WORT[S.gesamt] || "Systemstatus";
+  const z = S.zaehler || {};
+  const stand = new Date(S.erstellt);
+  document.getElementById("sys-ges").innerHTML = `<span><b>${S.projekte.length}</b> Projekte</span><span><b>${z.ok || 0}</b> ok</span>` +
+    (z.warnung ? `<span><b>${z.warnung}</b> Warnungen</span>` : "") + (z.fehler ? `<span><b>${z.fehler}</b> Fehler</span>` : "") +
+    `<span>geprüft ${stand.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>`;
+  const fehlerNamen = new Set(S.projekte.flatMap(p => p.punkte.filter(x => x.ampel === "fehler").map(x => p.name + ": " + x.name)));
+  document.getElementById("sys-hinweise").innerHTML = (S.hinweise || []).slice(0, 6).map(h => `<li class="${[...fehlerNamen].some(f => h.startsWith(f)) ? "f" : ""}">${esc(h)}</li>`).join("");
+  raster.innerHTML = S.projekte.map(p => {
+    const punkte = p.punkte.map(x => {
+      const anteil = x.max_h && x.alter_h != null ? Math.min(1, x.alter_h / (x.max_h * 2)) : null;
+      return `<li style="--c:${SYS_FARBE[x.ampel]}"><i></i><span><span class="art">${x.art === "daten" ? "Daten" : "Automatik"}</span>${esc(x.name)}</span><small>${esc(x.text)}${x.max_h ? " · Soll: höchstens " + sysAlter(x.max_h) : ""}</small>` +
+        (anteil != null ? `<div class="sys-balken"><b style="width:${Math.max(4, Math.round(anteil * 100))}%"></b></div>` : "") + "</li>";
+    }).join("");
+    const geaendert = p.letzte_aenderung ? "zuletzt geändert " + new Date(p.letzte_aenderung).toLocaleDateString("de-DE") : "";
+    return `<article class="sys-karte" style="--c:${SYS_FARBE[p.ampel]}"><h3><i class="sys-orb${p.ampel === "fehler" ? " puls" : ""}"></i>${esc(p.name)}</h3>` +
+      `<div class="rolle">${esc(p.rolle)}</div>` + (p.live ? `<a class="live" href="${esc(p.live)}" target="_blank" rel="noopener">${esc(p.live.replace(/^https:\/\//, ""))} ↗</a>` : "") +
+      (punkte ? `<ul class="sys-punkte">${punkte}</ul>` : `<div class="sys-leer">Keine Automatik – läuft lokal im Browser.</div>`) +
+      `<div class="sys-leer" style="font-size:12px">${geaendert}</div></article>`;
+  }).join("");
+  document.getElementById("sys-fuss").textContent = "Der Wächter prüft, ob die Daten frisch sind und ob jede Automatik (GitHub Action) läuft. Register: system/projekte.json · neu prüfen: python3 gehirn.py system";
+}
+const herz = document.getElementById("sys-herz"), sysCtx = herz.getContext("2d");
+function herzMalen(t) {
+  if (!systemAnsicht.hidden) {
+    const dpr = Math.min(2, devicePixelRatio || 1), w = herz.clientWidth, h = herz.clientHeight;
+    if (herz.width !== Math.round(w * dpr)) { herz.width = Math.round(w * dpr); herz.height = Math.round(h * dpr); }
+    sysCtx.setTransform(dpr, 0, 0, dpr, 0, 0); sysCtx.clearRect(0, 0, w, h);
+    const st = (DATEN.system && DATEN.system.gesamt) || "unbekannt", farbe = SYS_FARBE[st];
+    const tempo = st === "fehler" ? 1.7 : st === "warnung" ? 1.25 : 1, periode = 150;
+    const versatz = (t / 1000 * 90 * tempo) % periode;
+    const ausschlag = x => { const p = ((x + versatz) % periode) / periode;
+      if (p > 0.40 && p < 0.44) return -0.18; if (p > 0.46 && p < 0.50) return 0.95; if (p >= 0.50 && p < 0.54) return -0.45;
+      if (p > 0.62 && p < 0.72) return 0.16 * Math.sin((p - 0.62) / 0.1 * Math.PI); return 0; };
+    const grad = sysCtx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, "transparent"); grad.addColorStop(0.25, farbe); grad.addColorStop(1, farbe);
+    sysCtx.strokeStyle = grad; sysCtx.lineWidth = 1.8; sysCtx.shadowColor = farbe; sysCtx.shadowBlur = 12; sysCtx.beginPath();
+    for (let x = 0; x <= w; x += 2) { const y = h / 2 - ausschlag(w - x) * h * 0.42; x ? sysCtx.lineTo(x, y) : sysCtx.moveTo(x, y); }
+    sysCtx.stroke();
+    sysCtx.fillStyle = farbe; sysCtx.beginPath(); sysCtx.arc(w - 3, h / 2 - ausschlag(0) * h * 0.42, 3, 0, 7); sysCtx.fill();
+  }
+  requestAnimationFrame(herzMalen);
+}
+systemBauen(); requestAnimationFrame(herzMalen);
+
+/* ---------- Ansicht umschalten (#gehirn / #agenten / #radar / #system) ---------- */
 const agentenAnsicht = document.getElementById("agenten-ansicht");
 function ansicht() {
-  const h = location.hash === "#agenten" ? "agenten" : location.hash === "#radar" ? "radar" : "gehirn";
+  const h = location.hash === "#agenten" ? "agenten" : location.hash === "#radar" ? "radar" : location.hash === "#system" ? "system" : "gehirn";
   const warRadar = !radarAnsicht.hidden;
-  kosmos.hidden = h !== "gehirn"; agentenAnsicht.hidden = h !== "agenten"; radarAnsicht.hidden = h !== "radar";
-  for (const n of ["gehirn", "agenten", "radar"]) { const a = document.getElementById("tab-" + n); if (n === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+  kosmos.hidden = h !== "gehirn"; agentenAnsicht.hidden = h !== "agenten"; radarAnsicht.hidden = h !== "radar"; systemAnsicht.hidden = h !== "system";
+  for (const n of ["gehirn", "agenten", "radar", "system"]) { const a = document.getElementById("tab-" + n); if (n === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
   window.scrollTo(0, 0);
   if (h === "agenten") { hausZeichnen(); requestAnimationFrame(() => hausGroesse()); }
   if (h === "radar") { requestAnimationFrame(radarGroesse); if (!warRadar) radarStart = performance.now(); }

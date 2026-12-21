@@ -17,6 +17,7 @@ Nur Python-Standardbibliothek, läuft überall.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from datetime import date
@@ -24,6 +25,7 @@ from pathlib import Path
 
 WURZEL = Path(__file__).resolve().parent
 GEHIRN = WURZEL / "gehirn"
+WURZEL_SYSTEM = WURZEL / "system"
 # Zusätzlich durchsucht: das Startwissen des Wissensnetzes (Marketing)
 WEITERE_QUELLEN = [WURZEL / "jarvis-wissensnetz" / "wissen"]
 
@@ -72,6 +74,19 @@ def _name(text: str, laenge: int = 50) -> str:
 
 def uebersicht() -> str:
     zeilen = ["# Jarvis-Gehirn: Übersicht", ""]
+    status = WURZEL_SYSTEM / "status.json"
+    if status.exists():
+        try:
+            st = json.loads(status.read_text(encoding="utf-8"))
+            symbol = {"ok": "🟢", "warnung": "🟡", "fehler": "🔴"}.get(st.get("gesamt"), "⚪")
+            z = st.get("zaehler", {})
+            zeilen.append(f"System {symbol} (Stand {st.get('erstellt', '')[:16].replace('T', ' ')} UTC): "
+                          f"{z.get('ok', 0)} ok, {z.get('warnung', 0)} Warnung, {z.get('fehler', 0)} Fehler"
+                          " – Details: system/STATUS.md, neu prüfen: python3 gehirn.py system")
+            zeilen += [f"- {h}" for h in st.get("hinweise", [])[:5]]
+            zeilen.append("")
+        except (ValueError, OSError):
+            pass
     fakten_ordner = GEHIRN / "fakten"
     zeilen.append("## Fakten (vollständig)")
     for datei in sorted(fakten_ordner.glob("*.md")):
@@ -180,6 +195,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Jarvis' zweites Gehirn")
     sub = p.add_subparsers(dest="befehl", required=True)
     sub.add_parser("uebersicht", help="Alle Fakten und die neuesten Einträge zeigen")
+    sub.add_parser("system", help="Alle Projekte prüfen (Systemwächter) und system/status.json schreiben")
     s = sub.add_parser("suche", help="Volltextsuche im Gehirn")
     s.add_argument("woerter", nargs="+")
     m = sub.add_parser("merken", help="Einen gesicherten Fakt speichern")
@@ -196,6 +212,10 @@ def main() -> None:
 
     if a.befehl == "uebersicht":
         print(uebersicht())
+    elif a.befehl == "system":
+        sys.path.insert(0, str(WURZEL_SYSTEM))
+        import waechter
+        waechter.main()
     elif a.befehl == "suche":
         print(suche(a.woerter))
     elif a.befehl == "merken":

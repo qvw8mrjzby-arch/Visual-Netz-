@@ -1,0 +1,31 @@
+name: Systemwächter
+# Prüft alle 3 Stunden alle Projekte (system/projekte.json) und schreibt system/status.json + system/STATUS.md.
+# Jarvis im Marktradar, das Edge Lab und das Gehirn-Dashboard lesen diesen Status.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */3 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: systemwaechter
+  cancel-in-progress: false
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Alle Projekte prüfen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 system/waechter.py
+      - name: Speichern
+        run: |
+          git config user.name "systemwaechter"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add system/status.json system/STATUS.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "System: Status $(date -u +'%d.%m. %H:%M UTC')"
+          for i in 1 2 3 4; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 7; done
+          exit 1

@@ -1,0 +1,133 @@
+{
+  "_info": "Register aller Projekte. Der Wächter (system/waechter.py) prüft danach, ob Daten frisch sind und die Automatik läuft. Neue Projekte einfach hier eintragen.",
+  "projekte": [
+    {
+      "id": "edge-lab",
+      "name": "Edge Lab Replay",
+      "rolle": "Backtesting-Terminal mit Jarvis-Copilot, Journal und Pass",
+      "repo": "qvw8mrjzby-arch/edge-lab-replay",
+      "live": "https://qvw8mrjzby-arch.github.io/edge-lab-replay/",
+      "daten": [
+        {
+          "name": "Kursarchiv",
+          "pfad": "data/index.json",
+          "max_h": 72
+        },
+        {
+          "name": "Marktdaten & News",
+          "pfad": "data/news.json",
+          "max_h": 12
+        },
+        {
+          "name": "Wirtschaftskalender",
+          "pfad": "data/calendar.json",
+          "max_h": 72
+        },
+        {
+          "name": "Quartalszahlen",
+          "pfad": "data/earnings.json",
+          "max_h": 96
+        },
+        {
+          "name": "COT-Daten",
+          "pfad": "data/cot.json",
+          "max_h": 200
+        },
+        {
+          "name": "Fundamentaldaten",
+          "pfad": "data/fund",
+          "max_h": 130
+        }
+      ],
+      "automatik": [
+        {
+          "name": "Kursdaten-Archiv aktualisieren",
+          "max_h": 8
+        },
+        {
+          "name": "Marktdaten für Jarvis aktualisieren",
+          "max_h": 6
+        },
+        {
+          "name": "Quartalszahlen aktualisieren",
+          "max_h": 30
+        },
+        {
+          "name": "COT-Daten (CFTC) aktualisieren",
+          "max_h": 200
+        },
+        {
+          "name": "Fundamentaldaten (Aktien-Analyse) aktualisieren",
+          "max_h": 130
+        },
+        {
+          "name": "pages build and deployment",
+          "max_h": null
+        }
+      ]
+    },
+    {
+      "id": "marktradar",
+      "name": "Marktradar + Jarvis",
+      "rolle": "Live-Marktlage, News, Alarme aufs Handy und Jarvis als Sprach-Gehirn",
+      "repo": "qvw8mrjzby-arch/Marktadar-live-",
+      "live": "https://qvw8mrjzby-arch.github.io/Marktadar-live-/",
+      "daten": [
+        {
+          "name": "Schlagzeilen",
+          "pfad": "news.json",
+          "max_h": 4
+        },
+        {
+          "name": "Kurse & Stimmung",
+          "pfad": "market.json",
+          "max_h": 4
+        },
+        {
+          "name": "Jarvis-Wissen",
+          "pfad": "jarvis.json",
+          "max_h": null
+        }
+      ],
+      "automatik": [
+        {
+          "name": "News aktualisieren",
+          "max_h": 3
+        },
+        {
+          "name": "pages build and deployment",
+          "max_h": null
+        }
+      ]
+    },
+    {
+      "id": "gehirn",
+      "name": "Zweites Gehirn",
+      "rolle": "Fakten, Notizen, Gespräche – Quelle für Jarvis auf dem PC und Claude auf dem iPad",
+      "repo": "qvw8mrjzby-arch/Visual-Netz-",
+      "live": "https://claude.ai/artifact/48xkKwWWLmwXRur1AgnDrC",
+      "daten": [
+        {
+          "name": "Gehirn",
+          "pfad": "gehirn",
+          "max_h": null
+        }
+      ],
+      "automatik": [
+        {
+          "name": "Systemwächter",
+          "max_h": 8
+        }
+      ]
+    },
+    {
+      "id": "fittrack",
+      "name": "FitTrack",
+      "rolle": "Kalorien- und Fitness-Tracker mit KI-Foto-Erkennung",
+      "repo": "qvw8mrjzby-arch/desktop-tutorial",
+      "live": "",
+      "daten": [],
+      "automatik": []
+    }
+  ]
+}

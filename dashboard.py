@@ -243,6 +243,8 @@ def main() -> None:
             "neu_woche": neu_woche,
         },
     }
+    status = WURZEL / "system" / "status.json"
+    daten["system"] = json.loads(status.read_text(encoding="utf-8")) if status.exists() else None
     json_text = json.dumps(daten, ensure_ascii=False).replace("</", "<\\/")
     html = VORLAGE.read_text(encoding="utf-8").replace("/*__DATEN__*/null", json_text)
     AUSGABE.write_text(html, encoding="utf-8")
