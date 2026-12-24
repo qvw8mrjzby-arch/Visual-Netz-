@@ -1,22 +1,22 @@
 # Systemstatus
 
-Stand: 2026-12-24 10:41 UTC · 🟡 System: 13 ok, 1 Warnung – Zweites Gehirn: Systemwächter – letzter Lauf vor 9 Std.: erfolgreich · läuft gerade
+Stand: 2026-12-24 18:56 UTC · 🟡 System: 13 ok, 1 Warnung – Zweites Gehirn: Systemwächter – letzter Lauf vor 8 Std.: erfolgreich · läuft gerade
 
 ## 🟢 Edge Lab Replay
 Backtesting-Terminal mit Jarvis-Copilot, Journal und Pass · https://qvw8mrjzby-arch.github.io/edge-lab-replay/
 
-- 🟢 Daten · Kursarchiv: aktualisiert vor 6 Min.
-- 🟢 Daten · Marktdaten & News: aktualisiert vor 18 Min.
-- 🟢 Daten · Wirtschaftskalender: aktualisiert vor 18 Min.
-- 🟢 Daten · Quartalszahlen: aktualisiert vor 8 Std.
+- 🟢 Daten · Kursarchiv: aktualisiert vor 18 Min.
+- 🟢 Daten · Marktdaten & News: aktualisiert vor 30 Min.
+- 🟢 Daten · Wirtschaftskalender: aktualisiert vor 30 Min.
+- 🟢 Daten · Quartalszahlen: aktualisiert vor 5 Std.
 - 🟢 Daten · COT-Daten: aktualisiert vor 3 Tagen
-- 🟢 Daten · Fundamentaldaten: aktualisiert vor 44 Std.
+- 🟢 Daten · Fundamentaldaten: aktualisiert vor 2 Tagen
 - 🟢 Automatik · Kursdaten-Archiv aktualisieren: letzter Lauf vor 1 Std.: erfolgreich · läuft gerade
 - 🟢 Automatik · Marktdaten für Jarvis aktualisieren: letzter Lauf vor 1 Std.: erfolgreich · läuft gerade
-- 🟢 Automatik · Quartalszahlen aktualisieren: letzter Lauf vor 8 Std.: erfolgreich · davor 2 von 10 nicht ok
+- 🟢 Automatik · Quartalszahlen aktualisieren: letzter Lauf vor 5 Std.: erfolgreich · davor 1 von 10 nicht ok
 - 🟢 Automatik · COT-Daten (CFTC) aktualisieren: letzter Lauf vor 3 Tagen: erfolgreich
-- 🟢 Automatik · Fundamentaldaten (Aktien-Analyse) aktualisieren: letzter Lauf vor 44 Std.: erfolgreich · davor 1 von 10 nicht ok
-- 🟢 Automatik · pages build and deployment: letzter Lauf vor 6 Min.: erfolgreich
+- 🟢 Automatik · Fundamentaldaten (Aktien-Analyse) aktualisieren: letzter Lauf vor 2 Tagen: erfolgreich · davor 1 von 10 nicht ok
+- 🟢 Automatik · pages build and deployment: letzter Lauf vor 18 Min.: erfolgreich
 
 ## 💻 Jarvis-HUD (PC)
 Jarvis auf dem Windows-PC: HUD-Server 127.0.0.1:8650, bekommt Edge-Lab-Zusammenfassungen und den Systemstatus (JarvisWissen/system)
@@ -30,7 +30,7 @@ Live-Marktlage, News, Alarme aufs Handy und Jarvis als Sprach-Gehirn (pausiert �
 Fakten, Notizen, Gespräche – Quelle für Jarvis auf dem PC und Claude auf dem iPad · https://claude.ai/artifact/48xkKwWWLmwXRur1AgnDrC
 
 - 🟢 Daten · Gehirn: aktualisiert vor 3 Tagen
-- 🟡 Automatik · Systemwächter: letzter Lauf vor 9 Std.: erfolgreich · läuft gerade
+- 🟡 Automatik · Systemwächter: letzter Lauf vor 8 Std.: erfolgreich · läuft gerade
 
 ## 💻 FitTrack
 Kalorien- und Fitness-Tracker mit KI-Foto-Erkennung

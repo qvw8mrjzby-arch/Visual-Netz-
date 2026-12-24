@@ -1,5 +1,5 @@
 {
- "erstellt": "2026-12-24T10:41:25+00:00",
+ "erstellt": "2026-12-24T18:56:55+00:00",
  "gesamt": "warnung",
  "zaehler": {
   "ok": 13,
@@ -8,7 +8,7 @@
   "fehler": 0
  },
  "hinweise": [
-  "Zweites Gehirn: Systemwächter – letzter Lauf vor 9 Std.: erfolgreich · läuft gerade"
+  "Zweites Gehirn: Systemwächter – letzter Lauf vor 8 Std.: erfolgreich · läuft gerade"
  ],
  "projekte": [
   {
@@ -18,50 +18,50 @@
    "repo": "qvw8mrjzby-arch/edge-lab-replay",
    "live": "https://qvw8mrjzby-arch.github.io/edge-lab-replay/",
    "ampel": "ok",
-   "letzte_aenderung": "2026-12-24T10:37:50Z",
+   "letzte_aenderung": "2026-12-24T18:40:55Z",
    "punkte": [
     {
      "art": "daten",
      "name": "Kursarchiv",
      "ampel": "ok",
-     "zeit": "2026-12-24T10:37:50Z",
-     "alter_h": 0.1,
+     "zeit": "2026-12-24T18:40:55Z",
+     "alter_h": 0.3,
      "max_h": 72,
-     "text": "aktualisiert vor 6 Min."
+     "text": "aktualisiert vor 18 Min."
     },
     {
      "art": "daten",
      "name": "Marktdaten & News",
      "ampel": "ok",
-     "zeit": "2026-12-24T10:25:54Z",
-     "alter_h": 0.3,
+     "zeit": "2026-12-24T18:28:53Z",
+     "alter_h": 0.5,
      "max_h": 12,
-     "text": "aktualisiert vor 18 Min."
+     "text": "aktualisiert vor 30 Min."
     },
     {
      "art": "daten",
      "name": "Wirtschaftskalender",
      "ampel": "ok",
-     "zeit": "2026-12-24T10:25:54Z",
-     "alter_h": 0.3,
+     "zeit": "2026-12-24T18:28:53Z",
+     "alter_h": 0.5,
      "max_h": 72,
-     "text": "aktualisiert vor 18 Min."
+     "text": "aktualisiert vor 30 Min."
     },
     {
      "art": "daten",
      "name": "Quartalszahlen",
      "ampel": "ok",
-     "zeit": "2026-12-24T02:37:43Z",
-     "alter_h": 8.1,
+     "zeit": "2026-12-24T13:51:08Z",
+     "alter_h": 5.1,
      "max_h": 96,
-     "text": "aktualisiert vor 8 Std."
+     "text": "aktualisiert vor 5 Std."
     },
     {
      "art": "daten",
      "name": "COT-Daten",
      "ampel": "ok",
      "zeit": "2026-12-21T21:19:21Z",
-     "alter_h": 61.4,
+     "alter_h": 69.6,
      "max_h": 200,
      "text": "aktualisiert vor 3 Tagen"
     },
@@ -70,55 +70,55 @@
      "name": "Fundamentaldaten",
      "ampel": "ok",
      "zeit": "2026-12-22T14:25:29Z",
-     "alter_h": 44.3,
+     "alter_h": 52.5,
      "max_h": 130,
-     "text": "aktualisiert vor 44 Std."
+     "text": "aktualisiert vor 2 Tagen"
     },
     {
      "art": "automatik",
      "name": "Kursdaten-Archiv aktualisieren",
      "ampel": "ok",
-     "zeit": "2026-12-24T09:38:09Z",
+     "zeit": "2026-12-24T17:48:12Z",
      "alter_h": 1.1,
      "max_h": 8,
      "ergebnis": "success",
      "laeufe": 10,
      "nicht_ok": 0,
      "text": "letzter Lauf vor 1 Std.: erfolgreich · läuft gerade",
-     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51557334817"
+     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51637662173"
     },
     {
      "art": "automatik",
      "name": "Marktdaten für Jarvis aktualisieren",
      "ampel": "ok",
-     "zeit": "2026-12-24T09:33:27Z",
-     "alter_h": 1.1,
+     "zeit": "2026-12-24T17:36:44Z",
+     "alter_h": 1.3,
      "max_h": 6,
      "ergebnis": "success",
      "laeufe": 10,
      "nicht_ok": 0,
      "text": "letzter Lauf vor 1 Std.: erfolgreich · läuft gerade",
-     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51556545705"
+     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51635881976"
     },
     {
      "art": "automatik",
      "name": "Quartalszahlen aktualisieren",
      "ampel": "ok",
-     "zeit": "2026-12-24T02:36:38Z",
-     "alter_h": 8.1,
+     "zeit": "2026-12-24T13:49:59Z",
+     "alter_h": 5.1,
      "max_h": 30,
      "ergebnis": "success",
      "laeufe": 10,
-     "nicht_ok": 2,
-     "text": "letzter Lauf vor 8 Std.: erfolgreich · davor 2 von 10 nicht ok",
-     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51492979254"
+     "nicht_ok": 1,
+     "text": "letzter Lauf vor 5 Std.: erfolgreich · davor 1 von 10 nicht ok",
+     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51598327593"
     },
     {
      "art": "automatik",
      "name": "COT-Daten (CFTC) aktualisieren",
      "ampel": "ok",
      "zeit": "2026-12-21T21:18:46Z",
-     "alter_h": 61.4,
+     "alter_h": 69.6,
      "max_h": 200,
      "ergebnis": "success",
      "laeufe": 9,
@@ -131,26 +131,26 @@
      "name": "Fundamentaldaten (Aktien-Analyse) aktualisieren",
      "ampel": "ok",
      "zeit": "2026-12-22T14:20:13Z",
-     "alter_h": 44.4,
+     "alter_h": 52.6,
      "max_h": 130,
      "ergebnis": "success",
      "laeufe": 10,
      "nicht_ok": 1,
-     "text": "letzter Lauf vor 44 Std.: erfolgreich · davor 1 von 10 nicht ok",
+     "text": "letzter Lauf vor 2 Tagen: erfolgreich · davor 1 von 10 nicht ok",
      "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51080583350"
     },
     {
      "art": "automatik",
      "name": "pages build and deployment",
      "ampel": "ok",
-     "zeit": "2026-12-24T10:37:54Z",
-     "alter_h": 0.1,
+     "zeit": "2026-12-24T18:40:59Z",
+     "alter_h": 0.3,
      "max_h": null,
      "ergebnis": "success",
      "laeufe": 10,
      "nicht_ok": 0,
-     "text": "letzter Lauf vor 6 Min.: erfolgreich",
-     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51567264632"
+     "text": "letzter Lauf vor 18 Min.: erfolgreich",
+     "link": "https://github.com/qvw8mrjzby-arch/edge-lab-replay/actions/runs/51645846926"
     }
    ]
   },
@@ -182,14 +182,14 @@
    "repo": "qvw8mrjzby-arch/Visual-Netz-",
    "live": "https://claude.ai/artifact/48xkKwWWLmwXRur1AgnDrC",
    "ampel": "warnung",
-   "letzte_aenderung": "2026-12-24T01:35:14Z",
+   "letzte_aenderung": "2026-12-24T10:41:39Z",
    "punkte": [
     {
      "art": "daten",
      "name": "Gehirn",
      "ampel": "ok",
      "zeit": "2026-12-21T18:39:17Z",
-     "alter_h": 64.0,
+     "alter_h": 72.3,
      "max_h": null,
      "text": "aktualisiert vor 3 Tagen"
     },
@@ -197,14 +197,14 @@
      "art": "automatik",
      "name": "Systemwächter",
      "ampel": "warnung",
-     "zeit": "2026-12-24T01:34:51Z",
-     "alter_h": 9.1,
+     "zeit": "2026-12-24T10:41:15Z",
+     "alter_h": 8.3,
      "max_h": 8,
      "ergebnis": "success",
      "laeufe": 10,
      "nicht_ok": 0,
-     "text": "letzter Lauf vor 9 Std.: erfolgreich · läuft gerade",
-     "link": "https://github.com/qvw8mrjzby-arch/Visual-Netz-/actions/runs/51483662396"
+     "text": "letzter Lauf vor 8 Std.: erfolgreich · läuft gerade",
+     "link": "https://github.com/qvw8mrjzby-arch/Visual-Netz-/actions/runs/51567815154"
     }
    ]
   },
