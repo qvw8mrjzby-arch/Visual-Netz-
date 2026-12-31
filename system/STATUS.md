@@ -1,22 +1,22 @@
 # Systemstatus
 
-Stand: 2026-12-30 23:47 UTC · 🟢 System: 14 ok
+Stand: 2026-12-31 06:51 UTC · 🟢 System: 14 ok
 
 ## 🟢 Edge Lab Replay
 Backtesting-Terminal mit Jarvis-Copilot, Journal und Pass · https://qvw8mrjzby-arch.github.io/edge-lab-replay/
 
 - 🟢 Daten · Kursarchiv: aktualisiert vor 36 Min.
-- 🟢 Daten · Marktdaten & News: aktualisiert vor 24 Min.
-- 🟢 Daten · Wirtschaftskalender: aktualisiert vor 24 Min.
-- 🟢 Daten · Quartalszahlen: aktualisiert vor 10 Std.
+- 🟢 Daten · Marktdaten & News: aktualisiert vor 36 Min.
+- 🟢 Daten · Wirtschaftskalender: aktualisiert vor 36 Min.
+- 🟢 Daten · Quartalszahlen: aktualisiert vor 4 Std.
 - 🟢 Daten · COT-Daten: aktualisiert vor 2 Tagen
-- 🟢 Daten · Fundamentaldaten: aktualisiert vor 32 Std.
-- 🟢 Automatik · Kursdaten-Archiv aktualisieren: letzter Lauf vor 1 Std.: erfolgreich · läuft gerade
-- 🟢 Automatik · Marktdaten für Jarvis aktualisieren: letzter Lauf vor 1 Std.: erfolgreich · läuft gerade
-- 🟢 Automatik · Quartalszahlen aktualisieren: letzter Lauf vor 10 Std.: erfolgreich
+- 🟢 Daten · Fundamentaldaten: aktualisiert vor 40 Std.
+- 🟢 Automatik · Kursdaten-Archiv aktualisieren: letzter Lauf vor 2 Std.: erfolgreich · läuft gerade
+- 🟢 Automatik · Marktdaten für Jarvis aktualisieren: letzter Lauf vor 2 Std.: erfolgreich · läuft gerade
+- 🟢 Automatik · Quartalszahlen aktualisieren: letzter Lauf vor 4 Std.: erfolgreich
 - 🟢 Automatik · COT-Daten (CFTC) aktualisieren: letzter Lauf vor 2 Tagen: erfolgreich
-- 🟢 Automatik · Fundamentaldaten (Aktien-Analyse) aktualisieren: letzter Lauf vor 33 Std.: erfolgreich
-- 🟢 Automatik · pages build and deployment: letzter Lauf vor 24 Min.: erfolgreich
+- 🟢 Automatik · Fundamentaldaten (Aktien-Analyse) aktualisieren: letzter Lauf vor 40 Std.: erfolgreich
+- 🟢 Automatik · pages build and deployment: letzter Lauf vor 36 Min.: erfolgreich
 
 ## 💻 Jarvis-HUD (PC)
 Jarvis auf dem Windows-PC: HUD-Server 127.0.0.1:8650, bekommt Edge-Lab-Zusammenfassungen und den Systemstatus (JarvisWissen/system)
@@ -29,7 +29,7 @@ Live-Marktlage, News, Alarme aufs Handy und Jarvis als Sprach-Gehirn (pausiert �
 ## 🟢 Zweites Gehirn
 Fakten, Notizen, Gespräche – Quelle für Jarvis auf dem PC und Claude auf dem iPad · https://claude.ai/artifact/48xkKwWWLmwXRur1AgnDrC
 
-- 🟢 Daten · Gehirn: aktualisiert vor 9 Tagen
+- 🟢 Daten · Gehirn: aktualisiert vor 10 Tagen
 - 🟢 Automatik · Systemwächter: letzter Lauf vor 7 Std.: erfolgreich · läuft gerade
 
 ## 💻 FitTrack
